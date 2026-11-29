@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Utama | MSA Islamic Bank</title>
+<style>
+:root{--green:#075333;--green2:#0b7650;--gold:#d6b45d;--bg:#f3f6f4;--ink:#172b22;--muted:#6b7b72;--line:#e2e9e4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:#073d2a;color:#fff;padding:24px 16px;position:sticky;top:0;height:100vh}
+.brand{padding:8px 10px 24px;border-bottom:1px solid #ffffff25}.brand b{font-size:19px;letter-spacing:.4px}.brand small{display:block;color:#c4d8cd;margin-top:6px}
+nav{display:grid;gap:7px;margin-top:22px}nav a{color:#dcebe2;text-decoration:none;padding:11px 12px;border-radius:8px}nav a:hover,nav a.active{background:#ffffff1c;color:#fff}
+.side-note{position:absolute;bottom:20px;left:20px;right:20px;color:#b9d0c3;font-size:12px;line-height:1.6}
+main{min-width:0;padding:28px;max-width:1500px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:26px;margin:0;color:#123e2b}.sub{color:var(--muted);margin-top:7px}
+button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--green2);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.secondary,button.secondary{background:#e7eee9;color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 3px 12px #102b1b08}
+.stat small{color:var(--muted);display:block}.stat strong{font-size:24px;display:block;margin-top:10px;color:var(--green);overflow-wrap:anywhere}.stat em{font-style:normal;color:var(--muted);font-size:12px;display:block;margin-top:5px}
+.section{margin-top:20px}.section h2{font-size:18px;margin:0 0 13px;color:#174a34}
+.split{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.module{border:1px solid var(--line);border-radius:11px;padding:15px;background:#fff;text-decoration:none;color:var(--ink);display:block}
+.module:hover{border-color:#8db8a0;transform:translateY(-1px)}
+.module b{display:block;color:var(--green);margin:7px 0}.module small{color:var(--muted);line-height:1.5}
+.tag{font-size:11px;padding:4px 7px;border-radius:20px;background:#e8f5ed;color:#17623f;display:inline-block}
+.tag.wait{background:#fff4d9;color:#8b6415}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:#557064;background:#f7faf8}td{font-size:13px}
+.notice{background:#fff8e7;border:1px solid #f0dfb4;border-radius:10px;padding:13px;color:#70551b;font-size:13px;line-height:1.6}
+#status{font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:relative;height:auto;padding:14px}.brand{padding:5px 8px 12px}nav{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}.side-note{display:none}main{padding:18px 13px}.split{grid-template-columns:1fr}}
+@media(max-width:430px){.cards,.modules{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+ <div class="brand"><b>MSA ISLAMIC BANK</b><small>Dashboard Pengelola</small></div>
+ <nav>
+  <a class="active" href="#ringkasan">▦ Ringkasan</a>
+  <a href="#modul">▣ Modul Bank</a>
+  <a href="dashboard-bank-admin.html">▤ Rekening & Tabungan</a>
+  <a href="dashboard-admin-msa.html">◈ Pembiayaan</a>
+  <a href="#aktivitas">◷ Aktivitas Terbaru</a>
+  <a href="#laporan">▥ Laporan</a>
+  <a href="bank-mini.html">⌂ Halaman Layanan</a>
+ </nav>
+ <div class="side-note">MSA Islamic Bank<br>PPTQ Al-Ittihad Malakke Belawa<br><span id="sideUser">Memeriksa sesi...</span></div>
+</aside>
+<main>
+ <div class="top">
+  <div><h1>Dashboard Utama</h1><div class="sub">Pusat pemantauan rekening, transaksi, dan pembiayaan MSA Islamic Bank.</div><div id="status">Memeriksa akses administrator...</div></div>
+  <div><button class="secondary" id="refresh">↻ Perbarui Data</button> <button id="logout">Keluar</button></div>
+ </div>
+ <section id="ringkasan" class="cards">
+  <div class="card stat"><small>Total Saldo Nasabah</small><strong id="saldo">Memuat…</strong><em>Akumulasi saldo rekening aktif</em></div>
+  <div class="card stat"><small>Rekening Aktif</small><strong id="rekening">—</strong><em id="jenisRekening">Seluruh kelompok nasabah</em></div>
+  <div class="card stat"><small>Setoran Bulan Ini</small><strong id="setoran">—</strong><em>Transaksi setoran tercatat</em></div>
+  <div class="card stat"><small>Penarikan Bulan Ini</small><strong id="penarikan">—</strong><em>Transaksi penarikan tercatat</em></div>
+  <div class="card stat"><small>Pengajuan Pembiayaan</small><strong id="pengajuan">—</strong><em id="menunggu">Menunggu: —</em></div>
+  <div class="card stat"><small>Pembiayaan Disetujui</small><strong id="disetujui">—</strong><em id="nilaiDisetujui">Nilai pengajuan: —</em></div>
+  <div class="card stat"><small>Total Pencairan Tercatat</small><strong id="pencairan">—</strong><em>Catatan pencairan yang telah dimasukkan</em></div>
+  <div class="card stat"><small>Angsuran Diterima Bulan Ini</small><strong id="angsuran">—</strong><em>Murabahah yang sudah dicatat</em></div>
+ </section>
+ <section class="section split">
+  <div class="card"><h2>Komposisi Rekening</h2><div class="tablewrap"><table><thead><tr><th>Kelompok</th><th>Jumlah rekening</th><th>Total saldo</th></tr></thead><tbody id="kelompok"><tr><td colspan="3">Memuat data…</td></tr></tbody></table></div></div>
+  <div class="card"><h2>Status Pembiayaan</h2><div class="tablewrap"><table><thead><tr><th>Status</th><th>Jumlah</th></tr></thead><tbody id="statusPembiayaan"><tr><td colspan="2">Memuat data…</td></tr></tbody></table></div></div>
+ </section>
+ <section id="modul" class="section">
+  <h2>Modul Pengelolaan</h2>
+  <div class="modules">
+   <a class="module" href="dashboard-bank-admin.html"><span class="tag">Tersedia</span><b>Rekening & Tabungan</b><small>Data rekening, saldo, setoran, penarikan, kapasitas dan laporan transaksi.</small></a>
+   <a class="module" href="dashboard-admin-msa.html"><span class="tag">Tersedia</span><b>Pengajuan Pembiayaan</b><small>Verifikasi pemohon, keputusan admin, akad dan pencairan.</small></a>
+   <a class="module" href="dashboard-admin-msa.html"><span class="tag">Tersedia</span><b>Murabahah</b><small>Pencatatan pembelian barang, jadwal angsuran, pembayaran dan laporan.</small></a>
+   <a class="module" href="dashboard-admin-msa.html"><span class="tag">Tersedia</span><b>Musyarakah</b><small>Laporan omzet, biaya, keuntungan bersih dan pembagian hasil.</small></a>
+   <a class="module" href="dashboard-admin-msa.html"><span class="tag">Tersedia</span><b>Pembayaran Bagi Hasil</b><small>Rekap hak penerima, pembayaran dan sisa yang belum dibayar.</small></a>
+   <a class="module" href="dashboard-bank-admin.html"><span class="tag">Tersedia</span><b>Laporan Transaksi</b><small>Riwayat rekening, setoran, penarikan dan cetak laporan.</small></a>
+   <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Transfer Antar-Nasabah</b><small>Belum diaktifkan. Perlu alur transfer internal dan pengamanan saldo.</small></div>
+   <div class="module"><span class="tag wait">Tahap berikutnya</span><b>QRIS & Pembayaran Digital</b><small>Belum dihubungkan sebagai pembayaran otomatis untuk rekening Bank Mini.</small></div>
+   <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Dana Sosial & Zakat</b><small>Menunggu penetapan rekening dana, pencatatan penerimaan dan penyaluran.</small></div>
+   <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Manajemen Admin</b><small>Perlu pengaturan jabatan, hak akses dan persetujuan berlapis.</small></div>
+   <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Ekspor Excel</b><small>PDF/cetak tersedia pada modul tertentu; ekspor Excel terpadu belum dibuat.</small></div>
+   <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Audit & Keamanan</b><small>Perlu log aktivitas khusus untuk tindakan admin dan perubahan data keuangan.</small></div>
+  </div>
+ </section>
+ <section id="aktivitas" class="section card">
+  <h2>Aktivitas Transaksi Terbaru</h2>
+  <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Rekening</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="aktivitasRows"><tr><td colspan="5">Memuat transaksi…</td></tr></tbody></table></div>
+ </section>
+ <section id="laporan" class="section card">
+  <h2>Catatan Keuangan</h2>
+  <div class="notice">Angka pada dashboard ini merupakan ringkasan data yang tercatat di database. Total saldo rekening, pencairan pembiayaan, penerimaan angsuran, hak bagi hasil, dan kas tersedia adalah kategori yang berbeda dan tidak boleh dijumlahkan sebagai satu saldo kas. Laporan akuntansi terpadu dan rekonsiliasi kas/bank masih perlu diselesaikan.</div>
+ </section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
+const number=n=>new Intl.NumberFormat("id-ID").format(Number(n)||0);
+const el=id=>document.getElementById(id);
+let started=false;
+async function checkAdmin(){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){location.replace("admin.html");return false;}
+ const {data:p,error:pe}=await db.from("profil_pengguna").select("nama,peran").eq("id",data.session.user.id).single();
+ if(pe||!p||p.peran!=="admin"){await db.auth.signOut();location.replace("admin.html");return false;}
+ el("status").textContent="Masuk sebagai administrator: "+p.nama;
+ el("sideUser").textContent="Login: "+p.nama;
+ return true;
+}
+function rowsMessage(id,msg,span){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=span;td.textContent=msg;tr.append(td);el(id).replaceChildren(tr);}
+async function loadDashboard(){
+ if(!started){const ok=await checkAdmin();if(!ok)return;started=true;}
+ el("status").textContent="Memperbarui ringkasan…";
+ const start=new Date();start.setDate(1);start.setHours(0,0,0,0);
+ const nowIso=start.toISOString();
+ const [
+  accountRes, txRes, appsRes, payoutsRes, paymentRes, schedulesRes, recentRes
+ ]=await Promise.all([
+  db.rpc("ringkasan_saldo_bank"),
+  db.from("bank_transaksi").select("id,rekening_id,jenis,jumlah,tanggal,keterangan").gte("tanggal",nowIso).order("tanggal",{ascending:false}).limit(1000),
+  db.from("pengajuan_pinjaman").select("id,status,jumlah_diajukan,nama_pemohon,akad_disetujui,akad_diusulkan,dibuat_pada"),
+  db.from("pencairan_pembiayaan").select("jumlah_dicairkan,tanggal_pencairan"),
+  db.from("pembayaran_angsuran_murabahah").select("jadwal_id,jumlah_dibayar,tanggal_bayar").gte("tanggal_bayar",nowIso),
+  db.from("jadwal_angsuran_murabahah").select("id,pembiayaan_id,tanggal_jatuh_tempo,jumlah_tagihan"),
+  db.from("bank_transaksi").select("id,rekening_id,jenis,jumlah,tanggal,keterangan").order("tanggal",{ascending:false}).limit(8)
+ ]);
+ const errors=[accountRes,txRes,appsRes,payoutsRes,paymentRes,schedulesRes,recentRes].filter(x=>x.error);
+ if(errors.length){el("status").textContent="Sebagian data gagal dimuat: "+errors.map(x=>x.error.message).join(" | ");return;}
+ const accounts=accountRes.data||[],tx=txRes.data||[],apps=appsRes.data||[],payouts=payoutsRes.data||[],payments=paymentRes.data||[];
+ const active=accounts.filter(a=>a.status==="aktif");
+ const totalBalance=active.reduce((s,a)=>s+Number(a.saldo||0),0);
+ el("saldo").textContent=rupiah(totalBalance);
+ el("rekening").textContent=number(active.length);
+ el("jenisRekening").textContent="Santri: "+accounts.filter(a=>a.kelompok==="santri").length+" • Pengurus: "+accounts.filter(a=>a.kelompok==="pengurus").length+" • Pembina: "+accounts.filter(a=>a.kelompok==="pembina").length;
+ el("setoran").textContent=rupiah(tx.filter(t=>t.jenis==="setoran").reduce((s,t)=>s+Number(t.jumlah||0),0));
+ el("penarikan").textContent=rupiah(tx.filter(t=>t.jenis==="penarikan").reduce((s,t)=>s+Number(t.jumlah||0),0));
+ el("pengajuan").textContent=number(apps.length);
+ el("menunggu").textContent="Menunggu: "+number(apps.filter(a=>a.status==="menunggu").length);
+ const approved=apps.filter(a=>a.status==="disetujui");
+ el("disetujui").textContent=number(approved.length);
+ el("nilaiDisetujui").textContent="Nilai pengajuan disetujui: "+rupiah(approved.reduce((s,a)=>s+Number(a.jumlah_diajukan||0),0));
+ el("pencairan").textContent=rupiah(payouts.reduce((s,p)=>s+Number(p.jumlah_dicairkan||0),0));
+ el("angsuran").textContent=rupiah(payments.reduce((s,p)=>s+Number(p.jumlah_dibayar||0),0));
+ const groupMap={santri:{count:0,balance:0},pengurus:{count:0,balance:0},pembina:{count:0,balance:0}};
+ accounts.forEach(a=>{const g=groupMap[a.kelompok];if(g){g.count++;g.balance+=Number(a.saldo||0);}});
+ const gb=el("kelompok");gb.replaceChildren();
+ Object.entries(groupMap).forEach(([k,v])=>{const tr=document.createElement("tr");[k[0].toUpperCase()+k.slice(1),number(v.count),rupiah(v.balance)].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});gb.append(tr);});
+ const statuses=["menunggu","disetujui","ditolak","dibatalkan"],sb=el("statusPembiayaan");sb.replaceChildren();
+ statuses.forEach(s=>{const tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td");a.textContent=s.charAt(0).toUpperCase()+s.slice(1);b.textContent=number(apps.filter(x=>x.status===s).length);tr.append(a,b);sb.append(tr);});
+ const accountMap=new Map(accounts.map(a=>[String(a.id),a]));
+ const recent=el("aktivitasRows");recent.replaceChildren();
+ if(!recentRes.data?.length)rowsMessage("aktivitasRows","Belum ada transaksi rekening.",5);
+ else recentRes.data.forEach(t=>{const a=accountMap.get(String(t.rekening_id)),tr=document.createElement("tr");[new Date(t.tanggal).toLocaleString("id-ID"),a?(a.nomor_rekening||"-")+" • "+a.nama_pemilik:"Rekening",t.jenis,rupiah(t.jumlah),t.keterangan||"-"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});recent.append(tr);});
+ el("status").textContent="Data diperbarui: "+new Date().toLocaleString("id-ID");
+}
+el("refresh").addEventListener("click",loadDashboard);
+el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="admin.html";});
+loadDashboard();
+</script>
+</body></html>
