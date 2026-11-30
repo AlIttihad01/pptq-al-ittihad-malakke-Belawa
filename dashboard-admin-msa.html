@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard Admin - MSA Islamic Bank</title>
+<title>Dashboard Admin - BANK MINI AL-ITTIHAD</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b;line-height:1.5}
 header{background:linear-gradient(135deg,#064b35,#08734b);color:white;padding:22px 16px;text-align:center}
@@ -62,7 +62,7 @@ button:disabled{opacity:.55;cursor:wait}.btn{background:#08734b;color:white}.btn
 </style>
 </head>
 <body>
-<header><h1>MSA ISLAMIC BANK</h1><p>Dashboard Pengelolaan Pembiayaan • Admin</p></header>
+<header><h1>BANK MINI AL-ITTIHAD</h1><p>Dashboard Pengelolaan Pembiayaan • Admin</p></header>
 <main class="container">
  <section class="topbar">
   <div><strong id="namaAdmin">Memeriksa akun Admin...</strong><div class="muted">Pengelolaan pengajuan pembiayaan</div></div>
@@ -119,7 +119,7 @@ button:disabled{opacity:.55;cursor:wait}.btn{background:#08734b;color:white}.btn
   <div id="laporanMurabahahCetak"><p class="muted">Pilih periode lalu tekan Buat Laporan / Simpan PDF.</p></div>
  </section>
 <section class="card" id="cardLaporanTerpadu">
-  <h3>Laporan Keuangan Terpadu MSA Islamic Bank</h3>
+  <h3>Laporan Keuangan Terpadu BANK MINI AL-ITTIHAD</h3>
   <p class="muted">Gabungan ringkasan Murabahah dan Musyarakah berdasarkan periode. Penerimaan kas, hak keuntungan, dan piutang ditampilkan terpisah.</p>
   <div class="filters">
    <label for="bulanLaporanTerpadu"><strong>Periode laporan:</strong></label>
@@ -149,7 +149,7 @@ button:disabled{opacity:.55;cursor:wait}.btn{background:#08734b;color:white}.btn
  <section class="card"><h3>Pembayaran dan Riwayat Bagi Hasil</h3><p class="muted">Catat pembayaran yang benar-benar sudah diberikan. Pembayaran dapat dicicil sampai batas hak penerima.</p>
 <form id="formBayarHasil" class="report-form">
 <label>Laporan keuntungan<select id="bayarLaporan" required><option value="">Memuat laporan...</option></select></label>
-<label>Penerima<select id="bayarPenerima" required><option value="msa">MSA Islamic Bank</option><option value="pengelola">Pengelola usaha</option><option value="operasional">Operasional</option><option value="admin">Admin</option></select></label>
+<label>Penerima<select id="bayarPenerima" required><option value="msa">BANK MINI AL-ITTIHAD</option><option value="pengelola">Pengelola usaha</option><option value="operasional">Operasional</option><option value="admin">Admin</option></select></label>
 <label>Jumlah dibayarkan (Rp)<input id="bayarJumlah" type="number" min="1" step="0.01" required></label>
 <label>Metode pembayaran<select id="bayarMetode"><option value="tunai">Tunai</option><option value="transfer">Transfer</option></select></label>
 <label class="field-transfer" hidden>Bank tujuan<input id="bayarBank"></label><label class="field-transfer" hidden>Nama pemilik rekening<input id="bayarNamaRekening"></label><label class="field-transfer" hidden>Nomor referensi transfer<input id="bayarReferensi"></label>
@@ -157,7 +157,7 @@ button:disabled{opacity:.55;cursor:wait}.btn{background:#08734b;color:white}.btn
 <p id="pesanBayarHasil" role="status" aria-live="polite"></p><h4>Rekap hak dan pembayaran</h4><div class="table-wrap"><table><thead><tr><th>Periode / Pemohon</th><th>Penerima</th><th>Hak</th><th>Sudah dibayar</th><th>Sisa</th><th>Status</th></tr></thead><tbody id="rekapBayarHasil"><tr><td colspan="6">Memuat rekap...</td></tr></tbody></table></div>
 <h4>Riwayat transaksi pembayaran</h4><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Penerima</th><th>Jumlah</th><th>Metode</th><th>Catatan</th></tr></thead><tbody id="riwayatBayarHasil"><tr><td colspan="5">Memuat riwayat...</td></tr></tbody></table></div></section>
 <section class="card" id="cardLaporanCetak">
- <h3>Laporan Keuangan Bulanan MSA Islamic Bank</h3>
+ <h3>Laporan Keuangan Bulanan BANK MINI AL-ITTIHAD</h3>
  <p class="muted print-controls">Pilih bulan untuk melihat laporan keuntungan, pembagian hak, pembayaran, dan saldo yang belum dibayarkan. Gunakan tombol cetak lalu pilih “Save as PDF” bila ingin menyimpan PDF.</p>
  <div class="filters print-controls"><label for="bulanCetak"><strong>Periode laporan:</strong></label><select id="bulanCetak"><option value="">Memuat periode...</option></select><button class="btn" id="tombolCetakLaporan" type="button">CETAK / SIMPAN PDF</button></div>
  <p id="pesanCetakLaporan" class="print-controls muted" role="status"></p>
@@ -203,7 +203,7 @@ function pratinjauLaporan(){
  if(!om&&!bi){e.textContent="Masukkan omzet dan biaya untuk melihat simulasi pembagian.";return;}
  if(l<0){e.textContent="Usaha mengalami kerugian "+rupiah(-l)+". Tidak ada pembagian keuntungan.";return;}
  const m=Math.round(l*.70*100)/100,p=Math.round(l*.10*100)/100,o=Math.round(l*.15*100)/100,a=l-m-p-o;e.replaceChildren(node("strong","Keuntungan bersih: "+rupiah(l)));
- [["MSA Islamic Bank 70%",m],["Pengelola usaha 10%",p],["Operasional 15%",o],["Admin 5%",a]].forEach(([k,v])=>{const d=node("div",k+": "+rupiah(v));e.append(d);});
+ [["BANK MINI AL-ITTIHAD 70%",m],["Pengelola usaha 10%",p],["Operasional 15%",o],["Admin 5%",a]].forEach(([k,v])=>{const d=node("div",k+": "+rupiah(v));e.append(d);});
 }
 async function muatRiwayatLaporan(){
  const b=document.getElementById("riwayatLaporan");
@@ -242,7 +242,7 @@ document.getElementById("formLaporan").addEventListener("submit",async e=>{
 });
 document.getElementById("laporanOmzet").addEventListener("input",pratinjauLaporan);document.getElementById("laporanBiaya").addEventListener("input",pratinjauLaporan);
 
-const labelPenerima={msa:"MSA Islamic Bank",pengelola:"Pengelola usaha",operasional:"Operasional",admin:"Admin"};
+const labelPenerima={msa:"BANK MINI AL-ITTIHAD",pengelola:"Pengelola usaha",operasional:"Operasional",admin:"Admin"};
 function pesanBayar(t,e){const x=document.getElementById("pesanBayarHasil");x.className=t;x.textContent=e;}
 function metodeBayarFields(){const show=document.getElementById("bayarMetode").value==="transfer";document.querySelectorAll(".field-transfer").forEach(x=>x.hidden=!show);["bayarBank","bayarNamaRekening","bayarReferensi"].forEach(id=>document.getElementById(id).required=show);}
 async function muatPilihanBayar(){
@@ -290,10 +290,10 @@ async function cetakLaporanBulanan(){
  const [apps,pays]=await Promise.all([db.from("pengajuan_pinjaman").select("id,nama_pemohon,akad_diusulkan,jumlah_diajukan").in("id",ids),db.from("pembayaran_bagi_hasil_musyarakah").select("laporan_id,penerima,jumlah_dibayar,tanggal_bayar,metode_pembayaran,keterangan,nomor_referensi").in("laporan_id",reportIds).order("tanggal_bayar")]);
  if(apps.error||pays.error){msg.textContent="Gagal memuat rincian: "+(apps.error?.message||pays.error?.message);return;}
  const appMap=Object.fromEntries((apps.data||[]).map(x=>[x.id,x]));
- const labels={msa:"MSA Islamic Bank",pengelola:"Pengelola usaha",operasional:"Operasional",admin:"Admin"};
+ const labels={msa:"BANK MINI AL-ITTIHAD",pengelola:"Pengelola usaha",operasional:"Operasional",admin:"Admin"};
  const rights={msa:"bagian_msa",pengelola:"bagian_pengelola",operasional:"bagian_operasional",admin:"bagian_admin"};
  area.replaceChildren();
- const heading=node("div");heading.className="report-heading";heading.append(node("h2","MSA ISLAMIC BANK"),node("h3","LAPORAN KEUANGAN BULANAN"));area.append(heading);
+ const heading=node("div");heading.className="report-heading";heading.append(node("h2","BANK MINI AL-ITTIHAD"),node("h3","LAPORAN KEUANGAN BULANAN"));area.append(heading);
  const meta=node("div");meta.className="report-meta";meta.append(node("p","Periode: "+new Date(period+"T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"})),node("p","Dicetak: "+new Date().toLocaleString("id-ID")));area.append(meta);
  let sumOmzet=0,sumBiaya=0,sumProfit=0,sumPaid=0,sumDue=0;
  reports.forEach((r,index)=>{
@@ -388,7 +388,7 @@ async function buatLaporanMurabahah(){
   if(String(p.tanggal_bayar||"").slice(0,7)===period)monthPaymentByFinance.set(sc.pembiayaan_id,(monthPaymentByFinance.get(sc.pembiayaan_id)||0)+Number(p.jumlah_dibayar||0));
  });
  area.replaceChildren();
- const heading=node("div");heading.className="report-heading";heading.append(node("h2","MSA ISLAMIC BANK"),node("h3","LAPORAN KEUANGAN PEMBIAYAAN MURABAHAH"));area.append(heading);
+ const heading=node("div");heading.className="report-heading";heading.append(node("h2","BANK MINI AL-ITTIHAD"),node("h3","LAPORAN KEUANGAN PEMBIAYAAN MURABAHAH"));area.append(heading);
  const meta=node("div");meta.className="report-meta";meta.append(node("p","Periode penerimaan: "+new Date(period+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"})),node("p","Dicetak: "+new Date().toLocaleString("id-ID")));area.append(meta);
  const summary=document.createElement("table"),st=document.createElement("tbody");
  tambahBarisLaporan(st,["Ringkasan","Jumlah"],true);
@@ -460,7 +460,7 @@ async function buatLaporanTerpadu(){
  const msaRight=sum("bagian_msa"),msaPaid=musyPays.filter(x=>x.penerima==="msa").reduce((a,x)=>a+Number(x.jumlah_dibayar||0),0);
  const fmtMonth=new Date(start+"T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"});
  area.replaceChildren();
- const heading=node("div");heading.className="report-heading";heading.append(node("h2","MSA ISLAMIC BANK"),node("h3","LAPORAN KEUANGAN TERPADU"));area.append(heading);
+ const heading=node("div");heading.className="report-heading";heading.append(node("h2","BANK MINI AL-ITTIHAD"),node("h3","LAPORAN KEUANGAN TERPADU"));area.append(heading);
  const meta=node("div");meta.className="report-meta";meta.append(node("p","Periode: "+fmtMonth),node("p","Dicetak: "+new Date().toLocaleString("id-ID")));area.append(meta);
  area.append(node("h3","A. RINGKASAN MURABAHAH"));
  const mt=document.createElement("table"),mb=document.createElement("tbody");tambahBarisLaporan(mb,["Keterangan","Jumlah"],true);
