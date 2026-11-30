@@ -1,164 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login Orang Tua - PPTQ Al-Ittihad</title>
-
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .login-box {
-            background: white;
-            width: 90%;
-            max-width: 400px;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px #0002;
-            box-sizing: border-box;
-        }
-
-        h2 {
-            text-align: center;
-            color: #166534;
-        }
-
-        p {
-            text-align: center;
-        }
-
-        label {
-            display: block;
-            margin-top: 18px;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            margin-top: 7px;
-            box-sizing: border-box;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 22px;
-            padding: 13px;
-            background: #166534;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-        }
-
-        #pesan {
-            margin-top: 15px;
-            font-size: 14px;
-            text-align: center;
-        }
-
-        .gagal {
-            color: #b91c1c;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login Orang Tua - PPTQ Al-Ittihad</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:18px}.login-box{background:#fff;width:100%;max-width:420px;padding:28px;border-radius:15px;box-shadow:0 5px 20px #0002}h2{text-align:center;color:#166534;margin-top:0}p{text-align:center;line-height:1.5}label{display:block;margin-top:16px;font-weight:600}input{width:100%;padding:13px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;font-size:16px}button{width:100%;margin-top:18px;padding:13px;background:#166534;color:#fff;border:0;border-radius:7px;cursor:pointer;font-weight:700;font-size:15px}button:disabled{opacity:.6;cursor:wait}.secondary{background:#e2e8f0;color:#1e293b}.pesan{margin-top:14px;font-size:14px;text-align:left;white-space:pre-line}.gagal{color:#b91c1c}.berhasil{color:#166534}.links{margin-top:18px;font-size:14px}.links a{color:#166534}
+</style>
 </head>
-
 <body>
-
 <div class="login-box">
-    <h2>PPTQ Al-Ittihad</h2>
-    <p>Login Orang Tua Santri</p>
-
-    <form id="formLogin">
-        <label>Alamat Email</label>
-        <input
-            type="email"
-            id="email"
-            placeholder="Masukkan email"
-            required
-        >
-
-        <label>Kata Sandi</label>
-        <input
-            type="password"
-            id="password"
-            placeholder="Masukkan kata sandi"
-            required
-        >
-
-        <button type="submit" id="tombolLogin">
-            MASUK
-        </button>
-    </form>
-
-    <p id="pesan"></p>
-    <p><a href="lupa-password-orangtua.html">Lupa kata sandi?</a></p>
-    <p><a href="daftar-orangtua.html">Belum punya akun? Daftar orang tua</a></p>
+<h2>PPTQ Al-Ittihad</h2>
+<p>Login Orang Tua Santri</p>
+<form id="formLogin">
+<label for="email">Alamat Email</label>
+<input type="email" id="email" autocomplete="username" placeholder="Masukkan email terdaftar" required>
+<label for="password">Kata Sandi</label>
+<input type="password" id="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+<button type="submit" id="tombolLogin">MASUK</button>
+</form>
+<p id="pesanLogin" class="pesan" role="status" aria-live="polite"></p>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0">
+<p style="font-weight:600">Belum menerima email konfirmasi?</p>
+<form id="formKirimUlang">
+<label for="emailUlang">Email yang didaftarkan</label>
+<input type="email" id="emailUlang" placeholder="Masukkan email pendaftaran" required>
+<button type="submit" class="secondary" id="tombolUlang">KIRIM ULANG EMAIL KONFIRMASI</button>
+</form>
+<p id="pesanUlang" class="pesan" role="status" aria-live="polite"></p>
+<div class="links">
+<p><a href="lupa-password-orangtua.html">Lupa kata sandi?</a></p>
+<p><a href="daftar-orangtua.html">Belum punya akun? Daftar orang tua</a></p>
 </div>
-
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL =
-    "https://cpdkqqxvjfbcoucelhmr.supabase.co";
-
-const SUPABASE_KEY =
-    "sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-document.getElementById("formLogin")
-.addEventListener("submit", async function(e) {
-    e.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    const tombol = document.getElementById("tombolLogin");
-    const pesan = document.getElementById("pesan");
-
-    tombol.disabled = true;
-    tombol.textContent = "MEMERIKSA...";
-    pesan.textContent = "";
-
-    const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-            email: email,
-            password: password
-        });
-
-    if (error) {
-        if (error.code === "email_not_confirmed") {
-            pesan.textContent = "Email belum dikonfirmasi. Buka email pendaftaran dan klik tautan konfirmasi. Periksa juga folder Spam.";
-        } else if (error.code === "invalid_credentials" || error.code === "invalid_login_credentials") {
-            pesan.textContent = "Email atau kata sandi tidak cocok. Periksa kembali, atau pilih Lupa kata sandi untuk membuat kata sandi baru.";
-        } else {
-            pesan.textContent = "Login belum berhasil: " + (error.message || "Silakan coba kembali.");
-        }
-        pesan.className = "gagal";
-        tombol.disabled = false;
-        tombol.textContent = "MASUK";
-        return;
-    }
-
-    const tujuan = new URLSearchParams(window.location.search).get("next");
-    window.location.href = tujuan === "bank-santri.html" ? "bank-santri.html" : "dashboard-orangtua.html";
+const SUPABASE_URL="https://cpdkqqxvjfbcoucelhmr.supabase.co";
+const SUPABASE_KEY="sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const pesanLogin=document.getElementById("pesanLogin");
+function pesan(el,teks,jenis){el.textContent=teks;el.className="pesan "+(jenis||"");}
+document.getElementById("formLogin").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+ const tombol=document.getElementById("tombolLogin");
+ tombol.disabled=true;tombol.textContent="MEMERIKSA...";pesan(pesanLogin,"Memeriksa akun...");
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){
+   const kode=error.code||"";
+   const msg=(error.message||"").toLowerCase();
+   if(kode==="email_not_confirmed"||msg.includes("email not confirmed")){
+    pesan(pesanLogin,"Email belum dikonfirmasi. Masukkan email pada bagian 'Kirim Ulang Email Konfirmasi' di bawah. Setelah menerima email, klik tautan konfirmasi lalu login kembali.","gagal");
+   }else if(kode==="invalid_credentials"||kode==="invalid_login_credentials"){
+    pesan(pesanLogin,"Email atau kata sandi tidak cocok. Periksa penulisan email dan kata sandi. Jika lupa, gunakan menu Lupa kata sandi.","gagal");
+   }else if(error.status===429||msg.includes("rate limit")){
+    pesan(pesanLogin,"Terlalu banyak percobaan dalam waktu singkat. Tunggu beberapa menit sebelum mencoba kembali.","gagal");
+   }else{
+    pesan(pesanLogin,"Login belum berhasil. Silakan coba kembali beberapa saat lagi. Jika tetap gagal, hubungi pengelola pondok.","gagal");
+    console.error("Login orang tua:",error);
+   }
+   return;
+  }
+  if(!data||!data.session){pesan(pesanLogin,"Login belum menghasilkan sesi. Silakan coba kembali.","gagal");return;}
+  const next=new URLSearchParams(window.location.search).get("next");
+  window.location.href=next==="bank-santri.html"?"bank-santri.html":"dashboard-orangtua.html";
+ }catch(err){
+  console.error("Gangguan login:",err);
+  pesan(pesanLogin,"Tidak dapat menghubungi server. Periksa koneksi internet, lalu coba kembali.","gagal");
+ }finally{
+  tombol.disabled=false;tombol.textContent="MASUK";
+ }
+});
+document.getElementById("formKirimUlang").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const email=document.getElementById("emailUlang").value.trim().toLowerCase();
+ const tombol=document.getElementById("tombolUlang");
+ const area=document.getElementById("pesanUlang");
+ tombol.disabled=true;tombol.textContent="MENGIRIM...";pesan(area,"Sedang meminta email konfirmasi...");
+ try{
+  const {error}=await supabaseClient.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://alittihad01.github.io/pptq-al-ittihad-malakke-Belawa/login-orangtua.html"}});
+  if(error){
+   const msg=(error.message||"").toLowerCase();
+   if(error.status===429||msg.includes("rate limit"))pesan(area,"Pengiriman email sedang dibatasi oleh server. Jangan tekan berulang kali. Pengelola perlu mengaktifkan SMTP khusus sebelum pengiriman dapat berjalan stabil.","gagal");
+   else pesan(area,"Permintaan belum berhasil. Periksa alamat email atau hubungi pengelola pondok.","gagal");
+   console.error("Resend konfirmasi:",error);
+  }else{
+   pesan(area,"Permintaan diproses. Periksa Inbox dan folder Spam. Jika email belum masuk, tunggu beberapa menit dan hubungi pengelola pondok.","berhasil");
+  }
+ }catch(err){
+  console.error("Gangguan kirim ulang:",err);
+  pesan(area,"Tidak dapat menghubungi server. Periksa koneksi internet dan coba kembali.","gagal");
+ }finally{
+  tombol.disabled=false;tombol.textContent="KIRIM ULANG EMAIL KONFIRMASI";
+ }
 });
 </script>
-
 </body>
 </html>
