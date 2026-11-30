@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Pemilik | MSA Islamic Bank</title>
+<style>
+:root{--g:#075333;--g2:#0b7650;--bg:#f3f6f4;--ink:#183329;--muted:#718078;--line:#e2e9e4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:linear-gradient(120deg,#063d2a,#08734b);color:#fff;padding:25px max(18px,calc((100% - 1250px)/2))}
+header h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:#d4e7dc}
+main{max-width:1250px;margin:22px auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--g2);color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt,.btn.alt{background:#e5eee8;color:var(--g)}
+#status{color:var(--muted);font-size:13px;margin:7px 0}
+.notice{padding:13px 15px;background:#fff8e7;border:1px solid #efdfb7;border-radius:10px;color:#73571b;line-height:1.55;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 3px 12px #102b1b08}
+.stat small{color:var(--muted);display:block}.stat strong{display:block;font-size:23px;color:var(--g);margin-top:9px;overflow-wrap:anywhere}.stat em{display:block;font-size:12px;color:var(--muted);font-style:normal;margin-top:5px}
+.section{margin-top:17px}.section h2{font-size:18px;color:var(--g);margin:0 0 12px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f5faf6;color:#486657}
+.wrap{overflow:auto}.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.links a{background:white;border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--g);font-weight:bold;text-decoration:none}.links small{display:block;color:var(--muted);font-weight:normal;margin-top:5px;line-height:1.4}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid,.split,.links{grid-template-columns:1fr}header h1{font-size:21px}}
+</style></head>
+<body>
+<header><h1>MSA ISLAMIC BANK</h1><p>Dashboard Pengawasan Pemilik • PPTQ Al-Ittihad Malakke Belawa</p></header>
+<main>
+<div class="top"><div><strong id="nama">Memeriksa akses...</strong><div id="status">Menghubungkan ke sistem bank...</div></div><div><button class="alt" id="refresh">↻ Perbarui</button> <button id="logout">Keluar</button></div></div>
+<div class="notice" id="roleNote">Halaman pengawasan ini sedang menggunakan akses administrator yang tersedia. Akun dengan peran khusus owner belum terdaftar pada profil pengguna. Pemisahan hak akses owner/admin akan diaktifkan setelah akun owner ditetapkan.</div>
+<section class="grid">
+<div class="card stat"><small>Total saldo rekening aktif</small><strong id="saldo">—</strong><em>Saldo nasabah berdasarkan transaksi tercatat</em></div>
+<div class="card stat"><small>Rekening aktif</small><strong id="rekening">—</strong><em>Semua kelompok nasabah</em></div>
+<div class="card stat"><small>Setoran bulan berjalan</small><strong id="setoran">—</strong><em>Akumulasi transaksi setoran</em></div>
+<div class="card stat"><small>Penarikan bulan berjalan</small><strong id="tarik">—</strong><em>Akumulasi transaksi penarikan</em></div>
+<div class="card stat"><small>Total pengajuan pembiayaan</small><strong id="pengajuan">—</strong><em id="menunggu">Menunggu verifikasi: —</em></div>
+<div class="card stat"><small>Pembiayaan disetujui</small><strong id="approved">—</strong><em>Jumlah pengajuan berstatus disetujui</em></div>
+<div class="card stat"><small>Total pencairan tercatat</small><strong id="cair">—</strong><em>Bukan saldo kas tersedia</em></div>
+<div class="card stat"><small>Penerimaan angsuran bulan ini</small><strong id="angsuran">—</strong><em>Pembayaran Murabahah tercatat</em></div>
+</section>
+<section class="section split">
+<div class="card"><h2>Saldo menurut kelompok</h2><div class="wrap"><table><thead><tr><th>Kelompok</th><th>Rekening</th><th>Saldo</th></tr></thead><tbody id="kelompok"><tr><td colspan="3">Memuat...</td></tr></tbody></table></div></div>
+<div class="card"><h2>Status pengajuan pembiayaan</h2><div class="wrap"><table><thead><tr><th>Status</th><th>Jumlah</th><th>Nilai pengajuan</th></tr></thead><tbody id="statusRows"><tr><td colspan="3">Memuat...</td></tr></tbody></table></div></div>
+</section>
+<section class="section card"><h2>Ringkasan pembagian hasil Musyarakah</h2><div class="wrap"><table><thead><tr><th>Periode</th><th>Keuntungan bersih</th><th>Bagian MSA</th><th>Pengelola</th><th>Operasional</th><th>Admin</th></tr></thead><tbody id="musyarakah"><tr><td colspan="6">Memuat...</td></tr></tbody></table></div></section>
+<section class="section"><h2>Akses modul</h2><div class="links">
+<a href="dashboard-utama-msa.html">Dashboard Utama<small>Pusat ringkasan pengelolaan</small></a>
+<a href="dashboard-bank-admin.html">Rekening & Tabungan<small>Saldo, setoran, penarikan, transaksi</small></a>
+<a href="dashboard-admin-msa.html">Pembiayaan<small>Pengajuan, akad, pencairan, angsuran</small></a>
+</div></section>
+<section class="section notice">Catatan pengawasan: total saldo rekening nasabah adalah kewajiban kepada pemilik rekening, bukan otomatis kas milik MSA. Pencairan pembiayaan, angsuran yang diterima, keuntungan usaha, dan kas/bank harus direkonsiliasi secara terpisah. Laporan ini adalah ringkasan operasional, belum merupakan laporan keuangan audit.</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const el=id=>document.getElementById(id), rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0), fmt=n=>new Intl.NumberFormat("id-ID").format(Number(n)||0);
+let authorized=false;
+function cellRow(parent,values){const tr=document.createElement("tr");values.forEach(v=>{const td=document.createElement("td");td.textContent=v??"-";tr.append(td)});parent.append(tr);}
+async function init(){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){location.replace("admin.html");return false;}
+ const {data:p,error:pe}=await db.from("profil_pengguna").select("nama,peran").eq("id",data.session.user.id).single();
+ if(pe||!p||!["admin","owner"].includes(p.peran)){await db.auth.signOut();location.replace("admin.html");return false;}
+ authorized=true;el("nama").textContent="Selamat datang, "+(p.nama||"Pengelola");
+ if(p.peran==="owner")el("roleNote").textContent="Akses owner aktif. Data ditampilkan dalam mode pengawasan; tindakan transaksi tetap dilakukan melalui modul admin yang memiliki izin.";
+ else el("roleNote").textContent="Akun yang digunakan saat ini berperan sebagai admin. Untuk menjadikan halaman ini khusus pemilik, perlu dibuat/ditetapkan akun owner tersendiri pada tabel profil_pengguna.";
+ return true;
+}
+async function load(){
+ if(!authorized){if(!await init())return;}
+ el("status").textContent="Memuat data terbaru...";
+ const start=new Date();start.setDate(1);start.setHours(0,0,0,0);const iso=start.toISOString();
+ const [a,t,apps,payout,pay,mus]=await Promise.all([
+ db.rpc("ringkasan_saldo_bank"),
+ db.from("bank_transaksi").select("jenis,jumlah").gte("tanggal",iso),
+ db.from("pengajuan_pinjaman").select("id,status,jumlah_diajukan,dibuat_pada"),
+ db.from("pencairan_pembiayaan").select("jumlah_dicairkan"),
+ db.from("pembayaran_angsuran_murabahah").select("jumlah_dibayar").gte("tanggal_bayar",iso),
+ db.from("laporan_keuntungan_musyarakah").select("periode_bulan,keuntungan_bersih,bagian_msa,bagian_pengelola,bagian_operasional,bagian_admin").order("periode_bulan",{ascending:false}).limit(8)
+ ]);
+ const errs=[a,t,apps,payout,pay,mus].filter(x=>x.error);
+ if(errs.length){el("status").textContent="Gagal memuat sebagian data: "+errs.map(x=>x.error.message).join(" • ");return;}
+ const accounts=a.data||[],tx=t.data||[],ap=apps.data||[];
+ el("saldo").textContent=rupiah(accounts.filter(x=>x.status==="aktif").reduce((s,x)=>s+Number(x.saldo||0),0));
+ el("rekening").textContent=fmt(accounts.filter(x=>x.status==="aktif").length);
+ el("setoran").textContent=rupiah(tx.filter(x=>x.jenis==="setoran").reduce((s,x)=>s+Number(x.jumlah||0),0));
+ el("tarik").textContent=rupiah(tx.filter(x=>x.jenis==="penarikan").reduce((s,x)=>s+Number(x.jumlah||0),0));
+ el("pengajuan").textContent=fmt(ap.length);el("menunggu").textContent="Menunggu verifikasi: "+fmt(ap.filter(x=>x.status==="menunggu").length);
+ el("approved").textContent=fmt(ap.filter(x=>x.status==="disetujui").length);
+ el("cair").textContent=rupiah((payout.data||[]).reduce((s,x)=>s+Number(x.jumlah_dicairkan||0),0));
+ el("angsuran").textContent=rupiah((pay.data||[]).reduce((s,x)=>s+Number(x.jumlah_dibayar||0),0));
+ const groups={santri:{n:0,s:0},pengurus:{n:0,s:0},pembina:{n:0,s:0}};
+ accounts.forEach(x=>{if(groups[x.kelompok]){groups[x.kelompok].n++;groups[x.kelompok].s+=Number(x.saldo||0)}});
+ el("kelompok").replaceChildren();Object.entries(groups).forEach(([k,v])=>cellRow(el("kelompok"),[k[0].toUpperCase()+k.slice(1),fmt(v.n),rupiah(v.s)]));
+ el("statusRows").replaceChildren();["menunggu","disetujui","ditolak","dibatalkan"].forEach(s=>{const subset=ap.filter(x=>x.status===s);cellRow(el("statusRows"),[s[0].toUpperCase()+s.slice(1),fmt(subset.length),rupiah(subset.reduce((z,x)=>z+Number(x.jumlah_diajukan||0),0))])});
+ el("musyarakah").replaceChildren();if(!(mus.data||[]).length)cellRow(el("musyarakah"),["Belum ada laporan","-","-","-","-","-"]);else mus.data.forEach(x=>cellRow(el("musyarakah"),[new Date(x.periode_bulan+"T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"}),rupiah(x.keuntungan_bersih),rupiah(x.bagian_msa),rupiah(x.bagian_pengelola),rupiah(x.bagian_operasional),rupiah(x.bagian_admin)]));
+ el("status").textContent="Data diperbarui "+new Date().toLocaleString("id-ID");
+}
+el("refresh").addEventListener("click",load);el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="admin.html"});load();
+</script></body></html>
