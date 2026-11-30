@@ -239,32 +239,49 @@ async function muatDashboard() {
         return;
     }
 
-    const { data: transaksi, error: errorTransaksi } =
-        await supabaseClient
-        .from("transaksi_tabungan")
-        .select("santri_id, tanggal, jenis, jumlah, keterangan")
-        .in("santri_id", ids)
-        .order("tanggal", { ascending: false });
+    // Saldo orang tua harus membaca rekening Bank Mini yang sama
+    // dengan yang dipakai admin/kasir, bukan tabel tabungan lama.
+    const { data: rekeningData, error: errorRekening } = await supabaseClient
+        .from("bank_rekening")
+        .select("id, santri_id, nomor_rekening, status")
+        .in("santri_id", ids);
 
-    if (errorTransaksi) {
-        daftar.textContent = "Gagal memuat riwayat tabungan.";
-        pesan.textContent = errorTransaksi.message;
+    if (errorRekening) {
+        daftar.textContent = "Gagal memuat rekening Bank Mini.";
+        pesan.textContent = errorRekening.message;
         return;
+    }
+
+    const rekeningIds = (rekeningData || []).map(r => r.id);
+    let transaksiBank = [];
+
+    if (rekeningIds.length > 0) {
+        const { data, error } = await supabaseClient
+            .from("bank_transaksi")
+            .select("rekening_id, tanggal, jenis, jumlah, keterangan")
+            .in("rekening_id", rekeningIds)
+            .order("tanggal", { ascending: false });
+
+        if (error) {
+            daftar.textContent = "Gagal memuat riwayat rekening Bank Mini.";
+            pesan.textContent = error.message;
+            return;
+        }
+        transaksiBank = data || [];
     }
 
     daftar.innerHTML = "";
 
     for (const s of santri) {
-        const riwayat = (transaksi || []).filter(
-            t => t.santri_id === s.id
-        );
+        const rekening = (rekeningData || []).find(r => r.santri_id === s.id);
+        const riwayat = rekening
+            ? transaksiBank.filter(t => t.rekening_id === rekening.id)
+            : [];
 
         const saldo = riwayat.reduce((total, t) => {
-            return total + (
-                t.jenis === "setoran"
-                ? Number(t.jumlah)
-                : -Number(t.jumlah)
-            );
+            const jenis = String(t.jenis || "").toLowerCase();
+            const jumlah = Number(t.jumlah) || 0;
+            return total + (jenis === "setoran" ? jumlah : -jumlah);
         }, 0);
 
         const card = document.createElement("div");
@@ -276,7 +293,8 @@ async function muatDashboard() {
 
         const identitas = document.createElement("p");
         identitas.textContent =
-            "NIS: " + s.nis + " | Kelas: " + (s.kelas || "-");
+            "NIS: " + s.nis + " | Kelas: " + (s.kelas || "-") +
+            (rekening ? " | Rekening: " + rekening.nomor_rekening : " | Rekening belum tersedia");
         card.appendChild(identitas);
 
         const label = document.createElement("h4");
@@ -326,7 +344,9 @@ card.appendChild(tombolCetak);
             const tr = document.createElement("tr");
             const td = document.createElement("td");
             td.colSpan = 4;
-            td.textContent = "Belum ada transaksi.";
+            td.textContent = rekening
+                ? "Belum ada transaksi pada rekening Bank Mini."
+                : "Rekening Bank Mini belum terdaftar untuk santri ini.";
             tr.appendChild(td);
             badan.appendChild(tr);
         } else {
