@@ -63,8 +63,7 @@ async function init(){
  const {data:p,error:pe}=await db.from("profil_pengguna").select("nama,peran").eq("id",data.session.user.id).single();
  if(pe||!p||!["admin","owner"].includes(p.peran)){await db.auth.signOut();location.replace("admin.html");return false;}
  authorized=true;el("nama").textContent="Selamat datang, "+(p.nama||"Pengelola");
- if(p.peran==="owner")el("roleNote").textContent="Akses owner aktif. Data ditampilkan dalam mode pengawasan; tindakan transaksi tetap dilakukan melalui modul admin yang memiliki izin.";
- else el("roleNote").textContent="Akun yang digunakan saat ini berperan sebagai admin. Untuk menjadikan halaman ini khusus pemilik, perlu dibuat/ditetapkan akun owner tersendiri pada tabel profil_pengguna.";
+ el("roleNote").textContent="Login menggunakan akun Admin yang sama. Halaman ini berfungsi sebagai tampilan pengawasan pemilik; tindakan transaksi tetap mengikuti hak akses Admin.";
  return true;
 }
 async function load(){
