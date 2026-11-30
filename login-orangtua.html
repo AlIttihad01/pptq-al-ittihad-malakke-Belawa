@@ -103,6 +103,8 @@
     </form>
 
     <p id="pesan"></p>
+    <p><a href="lupa-password-orangtua.html">Lupa kata sandi?</a></p>
+    <p><a href="daftar-orangtua.html">Belum punya akun? Daftar orang tua</a></p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -140,7 +142,13 @@ document.getElementById("formLogin")
         });
 
     if (error) {
-        pesan.textContent = "Login gagal. Periksa email dan kata sandi.";
+        if (error.code === "email_not_confirmed") {
+            pesan.textContent = "Email belum dikonfirmasi. Buka email pendaftaran dan klik tautan konfirmasi. Periksa juga folder Spam.";
+        } else if (error.code === "invalid_credentials" || error.code === "invalid_login_credentials") {
+            pesan.textContent = "Email atau kata sandi tidak cocok. Periksa kembali, atau pilih Lupa kata sandi untuk membuat kata sandi baru.";
+        } else {
+            pesan.textContent = "Login belum berhasil: " + (error.message || "Silakan coba kembali.");
+        }
         pesan.className = "gagal";
         tombol.disabled = false;
         tombol.textContent = "MASUK";
