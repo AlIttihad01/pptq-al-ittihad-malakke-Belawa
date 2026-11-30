@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laporan Keuangan | MSA Islamic Bank</title>
+<style>
+:root{--g:#075333;--g2:#0b7650;--bg:#f3f6f4;--ink:#183329;--muted:#718078;--line:#e2e9e4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:linear-gradient(120deg,#063d2a,#08734b);color:#fff;padding:24px max(18px,calc((100% - 1250px)/2))}
+header h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:#d4e7dc}
+main{max-width:1250px;margin:22px auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--g2);color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button.alt,.btn.alt{background:#e5eee8;color:var(--g)}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 3px 12px #102b1b08}
+.filter{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:15px}.filter label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.filter input{padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat small{color:var(--muted);display:block}.stat strong{display:block;font-size:22px;color:var(--g);margin-top:9px;overflow-wrap:anywhere}.stat em{display:block;font-size:12px;color:var(--muted);font-style:normal;margin-top:5px}
+.section{margin-top:17px}.section h2{font-size:18px;color:var(--g);margin:0 0 12px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+table{width:100%;border-collapse:collapse;min-width:470px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f5faf6;color:#486657}.num{text-align:right;font-variant-numeric:tabular-nums}
+.wrap{overflow:auto}#status{color:var(--muted);font-size:13px;margin:7px 0}.notice{padding:13px 15px;background:#fff8e7;border:1px solid #efdfb7;border-radius:10px;color:#73571b;line-height:1.55;margin:14px 0}.links{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.grid,.split{grid-template-columns:1fr}header h1{font-size:21px}}
+</style></head>
+<body>
+<header><h1>MSA ISLAMIC BANK</h1><p>Laporan Keuangan & Pengawasan • PPTQ Al-Ittihad Malakke Belawa</p></header>
+<main>
+<div class="top"><div><strong id="nama">Memeriksa akses...</strong><div id="status">Menghubungkan ke sistem...</div></div><div class="actions"><a class="btn alt" href="dashboard-pemilik-msa.html">Dashboard Pemilik</a><a class="btn alt" href="dashboard-utama-msa.html">Dashboard Utama</a><button id="logout">Keluar</button></div></div>
+<section class="card filter"><div><label for="periode">Pilih periode laporan</label><input id="periode" type="month"></div><button id="refresh">Tampilkan Laporan</button><button class="alt" id="print">Cetak / Simpan PDF</button></section>
+<section class="grid">
+<div class="card stat"><small>Saldo tabungan nasabah aktif</small><strong id="saldo">—</strong><em>Kewajiban kepada pemilik rekening; bukan keuntungan MSA</em></div>
+<div class="card stat"><small>Total rekening aktif</small><strong id="rekening">—</strong><em>Seluruh kelompok rekening</em></div>
+<div class="card stat"><small>Setoran periode terpilih</small><strong id="setoran">—</strong><em>Arus masuk rekening nasabah</em></div>
+<div class="card stat"><small>Penarikan periode terpilih</small><strong id="tarik">—</strong><em>Arus keluar rekening nasabah</em></div>
+<div class="card stat"><small>Penyaluran pembiayaan</small><strong id="cair">—</strong><em>Pencairan tercatat pada periode ini</em></div>
+<div class="card stat"><small>Angsuran Murabahah diterima</small><strong id="angsuran">—</strong><em>Penerimaan pembayaran tercatat</em></div>
+<div class="card stat"><small>Keuntungan bersih Musyarakah</small><strong id="laba">—</strong><em>Berdasarkan laporan usaha periode ini</em></div>
+<div class="card stat"><small>Bagi hasil telah dibayarkan</small><strong id="bagi">—</strong><em>Realisasi pembayaran bagi hasil</em></div>
+</section>
+<section class="section split">
+<div class="card"><h2>Mutasi tabungan</h2><div class="wrap"><table><thead><tr><th>Jenis transaksi</th><th class="num">Jumlah</th></tr></thead><tbody id="mutasi"></tbody></table></div></div>
+<div class="card"><h2>Penyaluran pembiayaan</h2><div class="wrap"><table><thead><tr><th>Metode</th><th class="num">Jumlah pencairan</th></tr></thead><tbody id="penyaluran"></tbody></table></div></div>
+</section>
+<section class="section split">
+<div class="card"><h2>Rincian keuntungan Musyarakah</h2><div class="wrap"><table><thead><tr><th>Alokasi</th><th class="num">Nominal</th></tr></thead><tbody id="alokasi"></tbody></table></div></div>
+<div class="card"><h2>Pembayaran angsuran Murabahah</h2><div class="wrap"><table><thead><tr><th>Tanggal</th><th>Metode</th><th class="num">Nominal</th></tr></thead><tbody id="detailAngsuran"></tbody></table></div></div>
+</section>
+<section class="section card"><h2>Catatan kelengkapan laporan</h2><p>Halaman ini merangkum transaksi yang sudah tersedia pada database. Database saat ini belum memiliki buku kas/bank operasional dan pencatatan biaya operasional umum. Karena itu halaman ini belum menghitung laba-rugi total MSA, saldo kas tersedia, atau neraca lengkap.</p><p>Saldo tabungan ditampilkan terpisah sebagai kewajiban kepada nasabah. Penyaluran pembiayaan dan angsuran juga ditampilkan sebagai arus pembiayaan, bukan langsung dianggap sebagai pendapatan atau laba.</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const el=id=>document.getElementById(id), rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0), fmt=n=>new Intl.NumberFormat("id-ID").format(Number(n)||0);
+let authorized=false;
+function localMonth(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function row(parent,values){const tr=document.createElement("tr");values.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v??"-";if(i===values.length-1)td.className="num";tr.append(td)});parent.append(tr)}
+async function init(){
+ const {data,error}=await db.auth.getSession();if(error||!data.session){location.replace("admin.html");return false}
+ const {data:p,error:pe}=await db.from("profil_pengguna").select("nama,peran").eq("id",data.session.user.id).single();
+ if(pe||!p||p.peran!=="admin"){el("status").textContent="Akun tidak memiliki akses laporan pengelola.";await db.auth.signOut();location.replace("admin.html");return false}
+ authorized=true;el("nama").textContent="Laporan Pengelola • "+(p.nama||"Admin");return true;
+}
+async function load(){
+ if(!authorized&&!await init())return;
+ const v=el("periode").value;if(!/^\d{4}-\d{2}$/.test(v)){el("status").textContent="Pilih bulan laporan terlebih dahulu.";return}
+ const [y,m]=v.split("-").map(Number),from=new Date(y,m-1,1),to=new Date(y,m,1),start=from.toISOString(),end=to.toISOString(),dateStart=v+"-01",dateEnd=to.toISOString().slice(0,10);
+ el("status").textContent="Mengambil data periode "+v+"...";
+ const [bal,tx,payout,pay,profits,profitPaid]=await Promise.all([
+ db.rpc("ringkasan_saldo_bank"),
+ db.from("bank_transaksi").select("jenis,jumlah,tanggal").gte("tanggal",start).lt("tanggal",end),
+ db.from("pencairan_pembiayaan").select("metode_pencairan,jumlah_dicairkan,tanggal_pencairan").gte("tanggal_pencairan",start).lt("tanggal_pencairan",end),
+ db.from("pembayaran_angsuran_murabahah").select("jumlah_dibayar,tanggal_bayar,metode_pembayaran").gte("tanggal_bayar",start).lt("tanggal_bayar",end),
+ db.from("laporan_keuntungan_musyarakah").select("periode_bulan,keuntungan_bersih,bagian_msa,bagian_pengelola,bagian_operasional,bagian_admin").gte("periode_bulan",dateStart).lt("periode_bulan",dateEnd),
+ db.from("pembayaran_bagi_hasil_musyarakah").select("jumlah_dibayar,tanggal_bayar,penerima").gte("tanggal_bayar",start).lt("tanggal_bayar",end)
+ ]);
+ const all=[bal,tx,payout,pay,profits,profitPaid],bad=all.filter(x=>x.error);if(bad.length){el("status").textContent="Tidak semua data dapat dimuat: "+bad.map(x=>x.error.message).join(" • ");return}
+ const accounts=bal.data||[],t=tx.data||[],po=payout.data||[],pa=pay.data||[],pr=profits.data||[],pp=profitPaid.data||[];
+ el("saldo").textContent=rupiah(accounts.filter(x=>x.status==="aktif").reduce((s,x)=>s+Number(x.saldo||0),0));
+ el("rekening").textContent=fmt(accounts.filter(x=>x.status==="aktif").length);
+ const sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0);
+ const dep=sum(t.filter(x=>x.jenis==="setoran"),"jumlah"),wd=sum(t.filter(x=>x.jenis==="penarikan"),"jumlah");
+ el("setoran").textContent=rupiah(dep);el("tarik").textContent=rupiah(wd);el("cair").textContent=rupiah(sum(po,"jumlah_dicairkan"));el("angsuran").textContent=rupiah(sum(pa,"jumlah_dibayar"));el("laba").textContent=rupiah(sum(pr,"keuntungan_bersih"));el("bagi").textContent=rupiah(sum(pp,"jumlah_dibayar"));
+ el("mutasi").replaceChildren();row(el("mutasi"),["Setoran",rupiah(dep)]);row(el("mutasi"),["Penarikan",rupiah(wd)]);row(el("mutasi"),["Selisih mutasi tabungan",rupiah(dep-wd)]);
+ el("penyaluran").replaceChildren();const methods={};po.forEach(x=>{const k=x.metode_pencairan||"Tidak dicantumkan";methods[k]=(methods[k]||0)+Number(x.jumlah_dicairkan||0)});if(!Object.keys(methods).length)row(el("penyaluran"),["Belum ada pencairan",rupiah(0)]);else Object.entries(methods).forEach(([k,n])=>row(el("penyaluran"),[k,rupiah(n)]));
+ el("alokasi").replaceChildren();const totals=["bagian_msa","bagian_pengelola","bagian_operasional","bagian_admin"];["MSA","Pengelola","Operasional","Admin"].forEach((name,i)=>row(el("alokasi"),[name,rupiah(sum(pr,totals[i]))]));row(el("alokasi"),["Total keuntungan bersih",rupiah(sum(pr,"keuntungan_bersih"))]);
+ el("detailAngsuran").replaceChildren();if(!pa.length)row(el("detailAngsuran"),["Belum ada pembayaran","-",rupiah(0)]);else pa.forEach(x=>row(el("detailAngsuran"),[new Date(x.tanggal_bayar).toLocaleDateString("id-ID"),x.metode_pembayaran,rupiah(x.jumlah_dibayar)]));
+ el("status").textContent="Laporan periode "+v+" berhasil dimuat • "+new Date().toLocaleString("id-ID");
+}
+el("periode").value=localMonth(new Date());el("refresh").addEventListener("click",load);el("periode").addEventListener("change",load);el("print").addEventListener("click",()=>window.print());el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="admin.html"});load();
+</script>
+<style>@media print{body{background:#fff}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}.actions,.filter button,#logout{display:none!important}.card{box-shadow:none;break-inside:avoid}main{max-width:none}.grid{grid-template-columns:repeat(4,1fr)}}</style>
+</body></html>
