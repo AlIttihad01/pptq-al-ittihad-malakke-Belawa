@@ -239,7 +239,7 @@ async function muatDashboard() {
         return;
     }
 
-    // Saldo orang tua harus membaca rekening Bank Mini yang sama
+    // Saldo orang tua harus membaca rekening BANK MINI MSA AL-ITTIHAD yang sama
     // dengan yang dipakai admin/kasir, bukan tabel tabungan lama.
     const { data: rekeningData, error: errorRekening } = await supabaseClient
         .from("bank_rekening")
@@ -247,7 +247,7 @@ async function muatDashboard() {
         .in("santri_id", ids);
 
     if (errorRekening) {
-        daftar.textContent = "Gagal memuat rekening Bank Mini.";
+        daftar.textContent = "Gagal memuat rekening BANK MINI MSA AL-ITTIHAD.";
         pesan.textContent = errorRekening.message;
         return;
     }
@@ -263,7 +263,7 @@ async function muatDashboard() {
             .order("tanggal", { ascending: false });
 
         if (error) {
-            daftar.textContent = "Gagal memuat riwayat rekening Bank Mini.";
+            daftar.textContent = "Gagal memuat riwayat rekening BANK MINI MSA AL-ITTIHAD.";
             pesan.textContent = error.message;
             return;
         }
@@ -345,8 +345,8 @@ card.appendChild(tombolCetak);
             const td = document.createElement("td");
             td.colSpan = 4;
             td.textContent = rekening
-                ? "Belum ada transaksi pada rekening Bank Mini."
-                : "Rekening Bank Mini belum terdaftar untuk santri ini.";
+                ? "Belum ada transaksi pada rekening BANK MINI MSA AL-ITTIHAD."
+                : "Rekening BANK MINI MSA AL-ITTIHAD belum terdaftar untuk santri ini.";
             tr.appendChild(td);
             badan.appendChild(tr);
         } else {
