@@ -28,6 +28,10 @@ table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;
 <header><h1>BANK MINI MSA AL-ITTIHAD</h1><p>Dashboard Pengawasan Pemilik • PPTQ Al-Ittihad Malakke Belawa</p></header>
 <main>
 <div class="top"><div><strong id="nama">Memeriksa akses...</strong><div id="status">Menghubungkan ke sistem bank...</div></div><div><button class="alt" id="refresh">↻ Perbarui</button> <button id="logout">Keluar</button></div></div>
+<section class="section card" id="notifikasiCard">
+<h2>🔔 Notifikasi Otomatis BANK MINI MSA AL-ITTIHAD <span id="notifCount"></span></h2>
+<div id="notifikasiList">Memuat notifikasi...</div>
+</section>
 <div class="notice" id="roleNote">Gunakan email dan kata sandi Admin yang sama. Halaman ini adalah tampilan pengawasan pemilik; tindakan transaksi tetap mengikuti hak akses Admin.</div>
 <section class="grid">
 <div class="card stat"><small>Total saldo rekening aktif</small><strong id="saldo">—</strong><em>Saldo nasabah berdasarkan transaksi tercatat</em></div>
@@ -67,8 +71,29 @@ async function init(){
  el("roleNote").textContent="Login menggunakan akun Admin yang sama. Halaman ini berfungsi sebagai tampilan pengawasan pemilik; tindakan transaksi tetap mengikuti hak akses Admin.";
  return true;
 }
+async function loadNotifications(){
+ const box=el("notifikasiList"),count=el("notifCount");
+ const {data,error}=await db.from("bank_notifikasi").select("id,judul,pesan,dibaca,created_at").order("created_at",{ascending:false}).limit(20);
+ if(error){box.textContent="Notifikasi belum dapat dimuat.";return;}
+ const rows=data||[],unread=rows.filter(x=>!x.dibaca).length;
+ count.textContent=unread?"("+unread+" belum dibaca)":"";
+ box.replaceChildren();
+ if(!rows.length){box.textContent="Belum ada notifikasi transaksi atau pembukaan rekening.";return;}
+ rows.forEach(n=>{
+  const item=document.createElement("div");
+  item.style.cssText="padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:9px;background:"+(n.dibaca?"#fff":"#f0fdf4");
+  const title=document.createElement("strong");title.textContent=(n.dibaca?"":"● ")+n.judul;
+  const msg=document.createElement("p");msg.textContent=n.pesan;msg.style.margin="6px 0";
+  const time=document.createElement("small");time.textContent=new Date(n.created_at).toLocaleString("id-ID");
+  item.append(title,msg,time);
+  if(!n.dibaca){const b=document.createElement("button");b.className="alt";b.textContent="Tandai dibaca";b.style.marginLeft="10px";b.onclick=async()=>{const {error:e}=await db.from("bank_notifikasi").update({dibaca:true}).eq("id",n.id);if(!e)loadNotifications();};item.append(b);}
+  box.append(item);
+ });
+}
+setInterval(loadNotifications,30000);
 async function load(){
  if(!authorized){if(!await init())return;}
+ await loadNotifications();
  el("status").textContent="Memuat data terbaru...";
  const start=new Date();start.setDate(1);start.setHours(0,0,0,0);const iso=start.toISOString();
  const [a,t,apps,payout,pay,mus]=await Promise.all([
