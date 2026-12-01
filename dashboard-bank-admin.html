@@ -1,69 +1,252 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard Bank Mini Al-Ittihad</title><style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f5f7f5;color:#24352c}header{background:#075333;color:white;padding:22px;text-align:center}main{max-width:1000px;margin:24px auto;padding:0 14px}.card{background:white;padding:20px;border-radius:12px;margin:15px 0;box-shadow:0 2px 10px #0001}input,select{width:100%;padding:11px;margin:6px 0 13px;border:1px solid #ccd5ce;border-radius:7px}button{padding:10px 14px;border:0;border-radius:7px;background:#08734b;color:white;cursor:pointer}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee}th{background:#e8f2eb}.wrap{overflow:auto}.muted{color:#64746a;font-size:13px}.msg{margin:10px 0;color:#9b2525}.legacy{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}</style></head><body>
-<header><h2 style="color:white;margin:0">DASHBOARD BANK MINI AL-ITTIHAD</h2><p>PPTQ AL-ITTIHAD MALAKKE BELAWA</p></header><main>
-<div class="card"><p id="status">Memeriksa akses administrator...</p><button onclick="keluar()">Keluar</button><a href="dashboard-admin.html" style="margin-left:12px;color:#075333">Kembali ke Dashboard Admin</a></div>
-<div class="card"><h3>Manajemen 10 Jenis Tabungan</h3><p class="muted">Kelola produk Umum, Umrah, Haji, Kurban, Pendidikan, Pernikahan, Aqiqah, Ramadan, Usaha, dan Santri. Buka rekening terpisah untuk setiap jenis tabungan.</p><a href="manajemen-jenis-tabungan.html"><button type="button">Buka Manajemen Jenis Tabungan</button></a></div>\n<div class="card"><h3>Pemindaian QR Rekening</h3><p class="muted">Scan QR pada kartu untuk menemukan nasabah dan melihat saldo serta riwayat transaksi.</p><a href="scan-qr-bank.html"><button type="button">Buka Pemindai QR</button></a></div>
-<div class="card"><h3>Kartu Rekening dan QR Nasabah</h3><p class="muted">Cetak kartu rekening dengan QR identitas untuk membantu petugas mencari rekening nasabah.</p><a href="kartu-rekening-bank.html"><button type="button">Buka Cetak Kartu Rekening</button></a></div>
-<div class="card legacy"><h3>Tambah Rekening Pengurus / Pembina</h3><form id="form"><label>Kelompok Nasabah</label><select id="kelompok"><option value="pengurus">Pengurus</option><option value="pembina">Pembina / Guru</option></select><label>Nama lengkap</label><input id="nama" required placeholder="Nama pemilik rekening"><label>User ID Supabase pemilik (opsional)</label><input id="ownerUid" placeholder="UUID akun pengurus/pembina"><p class="muted">Isi User ID Supabase agar pemilik dapat login dan melihat buku tabungannya. Untuk santri, akses orang tua mengikuti hubungan akun orang tua-santri.</p><button type="submit">Buat Nomor Rekening</button></form><p class="muted">Nomor rekening otomatis: 002 untuk pengurus dan 003 untuk pembina. Rekening santri diambil dari data santri yang sudah ada.</p><p id="msg" class="msg"></p></div>
-<div class="card legacy"><h3>Catat Setoran / Penarikan</h3><form id="formTransaksi"><label>Pilih rekening</label><select id="rekening" required><option value="">Memuat rekening...</option></select><label>Jenis transaksi</label><select id="jenisTransaksi"><option value="setoran">Setoran</option><option value="penarikan">Penarikan</option></select><label>Jumlah (Rp)</label><input id="jumlah" type="number" min="1" step="1" required placeholder="Contoh: 50000"><label>Keterangan</label><input id="keterangan" placeholder="Contoh: Setoran bulanan"><button type="submit">Simpan Transaksi</button></form><p id="msgTransaksi" class="msg"></p><p class="muted">Transaksi tersimpan dalam riwayat rekening. Penarikan tidak dapat melebihi saldo.</p></div>
-<div class="card"><h3>Kapasitas BANK MINI AL-ITTIHAD</h3><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong id="kapasitasLabel">0 / 500 rekening</strong><span id="sisaKapasitas" class="muted">Sisa kapasitas: 500 rekening</span></div><div style="height:14px;background:#e4ebe6;border-radius:20px;overflow:hidden;margin:12px 0"><div id="kapasitasBar" style="height:100%;width:0%;background:#08734b;border-radius:20px"></div></div><p class="muted">Kapasitas dibatasi pada database hingga 500 rekening. Termasuk santri, pengurus, dan pembina.</p><div class="grid"><div><span class="muted">Santri</span><h3 id="jumlahSantri">0</h3></div><div><span class="muted">Pengurus</span><h3 id="jumlahPengurus">0</h3></div><div><span class="muted">Pembina</span><h3 id="jumlahPembina">0</h3></div></div></div><div class="card"><h3>Ringkasan Saldo Seluruh Nasabah</h3><div class="grid"><div class="card"><span class="muted">Jumlah Rekening Aktif</span><h3 id="jumlahRekening">0</h3></div><div class="card"><span class="muted">Total Saldo Nasabah</span><h3 id="totalSaldoNasabah">Rp0</h3></div><div class="card"><span class="muted">Rekening Bersaldo</span><h3 id="rekeningBersaldo">0</h3></div></div><p class="muted">Saldo dihitung dari seluruh transaksi setoran dikurangi penarikan pada buku besar Bank Mini.</p></div><div class="card"><h3>Laporan Keuangan Bank Mini</h3><div class="grid"><div><label>Dari tanggal</label><input id="laporanDari" type="date"></div><div><label>Sampai tanggal</label><input id="laporanSampai" type="date"></div></div><button type="button" onclick="buatLaporan()">Tampilkan Laporan</button> <button type="button" onclick="window.print()">Cetak Laporan</button><div class="grid" style="margin-top:14px"><div class="card"><span class="muted">Total Setoran</span><h3 id="totalSetoran">Rp0</h3></div><div class="card"><span class="muted">Total Penarikan</span><h3 id="totalPenarikan">Rp0</h3></div><div class="card"><span class="muted">Selisih Bersih</span><h3 id="saldoBersih">Rp0</h3></div></div><div class="wrap"><table><thead><tr><th>Tanggal</th><th>Nomor Rekening</th><th>Nama</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="laporanRows"><tr><td colspan="6">Pilih rentang tanggal lalu tampilkan laporan.</td></tr></tbody></table></div><p id="laporanMsg" class="msg"></p></div>
-<div class="card" id="buktiArea" style="display:none"><h3>BUKTI TRANSAKSI BANK MINI AL-ITTIHAD</h3><p id="buktiIsi"></p><button type="button" onclick="cetakBukti()">Cetak Bukti</button></div>
-<div class="card"><h3>Daftar Rekening</h3><button onclick="muat()">Perbarui Daftar</button><div class="wrap"><table><thead><tr><th>Nomor Rekening</th><th>Kelompok</th><th>Nama Pemilik</th><th>Status</th><th>Saldo</th></tr></thead><tbody id="rows"><tr><td colspan="5">Memuat...</td></tr></tbody></table></div></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dasbor Administrasi BANK MINI AL-ITTIHAD</title>
+<style>
+:root{--green:#08734b;--dark:#075333;--bg:#f3f6f5;--line:#dfe7e3;--muted:#64746a}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#1f2937}
+header{background:linear-gradient(120deg,#064b31,#0b7950);color:#fff;padding:24px 18px}
+header h1{margin:0;font-size:24px}header p{margin:8px 0 0;color:#d8f3e5}
+main{max-width:1180px;margin:22px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #102a1d0a}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;color:var(--dark);margin-top:7px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5cf;border-radius:8px;margin:6px 0 13px;background:#fff;color:#17251e}
+label{font-weight:600;font-size:13px}button,.btn{border:0;border-radius:8px;padding:11px 15px;background:var(--green);color:white;cursor:pointer;text-decoration:none;display:inline-block;font-weight:600}
+button.secondary,.btn.secondary{background:#e7f1eb;color:var(--dark)}button.danger{background:#b42318}
+button:disabled{opacity:.55;cursor:not-allowed}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e6ece8;font-size:13px}th{background:#e9f7ef;color:#075333}
+.msg{font-size:13px;margin:9px 0;color:#9b2525}.ok{color:#166534}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#e5f6eb;color:#166534;font-size:11px;font-weight:bold}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}.product{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fbfdfc}.product strong{display:block;color:#075333}.product b{display:block;font-size:19px;margin:7px 0}.product small{color:var(--muted)}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){header h1{font-size:20px}.card{padding:14px}main{padding:0 9px}}
+@media print{header .no-print,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><h1>BANK MINI AL-ITTIHAD</h1><p>Dasbor Administrasi 10 Produk Tabungan • PPTQ Al-Ittihad Malakke Belawa</p></header>
+<main>
+<section class="card topbar">
+ <div><strong id="status">Memeriksa akses administrator...</strong><div class="muted">Pengelolaan rekening, setoran, penarikan, dan laporan nasabah</div></div>
+ <div class="actions no-print"><a class="btn secondary" href="dashboard-admin.html">Kembali ke Dashboard Admin</a><a class="btn secondary" href="manajemen-jenis-tabungan.html">Pengaturan Produk</a><a class="btn secondary" href="scan-qr-bank.html">Scan QR</a><a class="btn secondary" href="kartu-rekening-bank.html">Cetak Kartu</a><button class="danger" onclick="keluar()">Keluar</button></div>
+</section>
+
+<section class="card">
+ <div class="section-title"><h2>Ringkasan BANK MINI</h2><button class="secondary no-print" onclick="muatSemua()">Perbarui Data</button></div>
+ <div class="grid">
+  <div class="stat"><small>Produk Tabungan Aktif</small><strong id="kpiProduk">0</strong></div>
+  <div class="stat"><small>Jumlah Rekening Aktif</small><strong id="kpiRekening">0</strong></div>
+  <div class="stat"><small>Total Saldo Seluruh Nasabah</small><strong id="kpiSaldo">Rp0</strong></div>
+  <div class="stat"><small>Rekening Bersaldo</small><strong id="kpiBersaldo">0</strong></div>
+ </div>
+</section>
+
+<section class="card">
+ <h2>Saldo Berdasarkan Produk Tabungan</h2>
+ <p class="muted">Saldo setiap produk dihitung terpisah. Setoran ke satu produk tidak menambah saldo produk lain.</p>
+ <div id="produkCards" class="product-grid"><p class="muted">Memuat produk...</p></div>
+</section>
+
+<section class="card no-print">
+ <h2>Pembukaan Rekening Baru</h2>
+ <p class="muted">Nasabah: orang tua santri, guru/pembina, pengurus, dan santri. Satu nasabah dapat memiliki rekening pada beberapa produk.</p>
+ <form id="formRekening">
+  <div class="grid">
+   <div><label>Produk Tabungan</label><select id="produk" required></select></div>
+   <div><label>Kelompok Nasabah</label><select id="kelompok" required><option value="orang_tua">Orang Tua Santri</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option></select></div>
+  </div>
+  <label>Nama Pemilik Rekening</label><input id="nama" required maxlength="150" placeholder="Nama lengkap nasabah">
+  <div id="santriWrap" hidden><label>Pilih Data Santri</label><select id="santri"><option value="">Pilih santri</option></select></div>
+  <label>User ID Supabase Pemilik (opsional)</label><input id="ownerUid" placeholder="UUID akun pemilik jika sudah terdaftar">
+  <p class="muted">Untuk rekening santri, pilih data santri. Untuk orang tua, guru, dan pengurus, isi User ID bila rekening ingin dihubungkan ke akun login.</p>
+  <button type="submit" id="btnBuatRekening">BUKA REKENING</button>
+ </form>
+ <p id="rekeningMsg" class="msg" role="status"></p>
+</section>
+
+<section class="card no-print">
+ <h2>Transaksi Setoran / Penarikan</h2>
+ <form id="formTransaksi">
+  <label>Pilih Nomor Rekening</label><select id="rekening" required><option value="">Memuat rekening...</option></select>
+  <div class="grid">
+   <div><label>Jenis Transaksi</label><select id="jenis"><option value="setoran">Setoran</option><option value="penarikan">Penarikan</option></select></div>
+   <div><label>Jumlah (Rupiah)</label><input id="jumlah" type="number" min="1" step="1" required placeholder="Contoh: 50000"></div>
+  </div>
+  <label>Keterangan</label><input id="keterangan" maxlength="250" placeholder="Contoh: Setoran tabungan bulanan">
+  <button type="submit" id="btnSimpanTransaksi">SIMPAN TRANSAKSI</button>
+ </form>
+ <p id="transaksiMsg" class="msg" role="status"></p>
+ <div id="buktiArea" hidden class="stat"><strong>BUKTI TRANSAKSI</strong><p id="buktiIsi"></p><button type="button" class="secondary" onclick="cetakBukti()">Cetak Bukti</button></div>
+</section>
+
+<section class="card">
+ <div class="section-title"><h2>Daftar Rekening Nasabah</h2><div class="actions no-print"><input id="cari" placeholder="Cari nama / nomor rekening" style="width:220px;margin:0"><select id="filterProduk" style="width:190px;margin:0"><option value="">Semua Produk</option></select><select id="filterKelompok" style="width:170px;margin:0"><option value="">Semua Nasabah</option><option value="orang_tua">Orang Tua</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option></select></div></div>
+ <div class="tablewrap"><table><thead><tr><th>Nomor Rekening</th><th>Produk</th><th>Nama Nasabah</th><th>Kelompok</th><th>Status</th><th>Saldo</th></tr></thead><tbody id="rekeningRows"><tr><td colspan="6">Memuat rekening...</td></tr></tbody></table></div>
+ <p class="muted" id="jumlahTampil"></p>
+</section>
+
+<section class="card">
+ <h2>Laporan Transaksi dan Keuangan</h2>
+ <div class="grid no-print">
+  <div><label>Dari Tanggal</label><input id="laporanDari" type="date"></div>
+  <div><label>Sampai Tanggal</label><input id="laporanSampai" type="date"></div>
+  <div><label>Produk</label><select id="laporanProduk"><option value="">Semua Produk</option></select></div>
+ </div>
+ <div class="actions no-print"><button onclick="buatLaporan()" type="button">Tampilkan Laporan</button><button class="secondary" onclick="window.print()" type="button">Cetak Laporan</button></div>
+ <div class="grid" style="margin-top:14px">
+  <div class="stat"><small>Total Setoran</small><strong id="totalSetoran">Rp0</strong></div>
+  <div class="stat"><small>Total Penarikan</small><strong id="totalPenarikan">Rp0</strong></div>
+  <div class="stat"><small>Selisih Bersih</small><strong id="saldoBersih">Rp0</strong></div>
+  <div class="stat"><small>Jumlah Transaksi</small><strong id="jumlahTransaksi">0</strong></div>
+ </div>
+ <p id="laporanMsg" class="msg"></p>
+ <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nomor Rekening</th><th>Produk</th><th>Nasabah</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="laporanRows"><tr><td colspan="7">Pilih tanggal lalu tampilkan laporan.</td></tr></tbody></table></div>
+</section>
+<footer class="muted" style="text-align:center;padding:18px">BANK MINI AL-ITTIHAD • Data rekening dan transaksi tersimpan pada sistem.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const el=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function init(){const {data:{session}}=await db.auth.getSession();if(!session){location.href="admin.html";return;}const {data:p,error}=await db.from("profil_pengguna").select("nama,peran").eq("id",session.user.id).single();if(error||p?.peran!=="admin"){await db.auth.signOut();location.href="admin.html";return;}document.getElementById("status").textContent="Login sebagai administrator: "+p.nama;await muat();}
-async function sinkronSantri(){const {data:s,error}=await db.from("santri").select("id,nama_lengkap");if(error)return;for(const x of s||[]){const {data:exists}=await db.from("bank_rekening").select("id").eq("santri_id",x.id).maybeSingle();if(!exists)await db.from("bank_rekening").insert({kelompok:"santri",santri_id:x.id,nama_pemilik:x.nama_lengkap});}}
-document.getElementById("form").addEventListener("submit",async e=>{e.preventDefault();const kelompok=document.getElementById("kelompok").value,nama=document.getElementById("nama").value.trim();const owner_user_id=document.getElementById("ownerUid").value.trim()||null;const {error}=await db.from("bank_rekening").insert({kelompok,nama_pemilik:nama,owner_user_id});document.getElementById("msg").textContent=error?"Gagal membuat rekening: "+error.message:"Rekening berhasil dibuat. Nomor rekening akan tampil pada daftar.";if(!error){e.target.reset();await muat();}});
-async function muat(){
- const body=document.getElementById("rows");
- const {data:accounts,error}=await db.rpc("ringkasan_saldo_bank");
- if(error){body.innerHTML='<tr><td colspan="5">Gagal memuat ringkasan: '+error.message+'</td></tr>';return;}
- const pilihan=document.getElementById("rekening");
- if(pilihan){pilihan.innerHTML='<option value="">-- Pilih rekening --</option>';for(const a of accounts||[]){const nomor=a.nomor_rekening||await assignNumber(a);const op=document.createElement("option");op.value=a.id;op.textContent=nomor+" | "+a.nama_pemilik+" ("+a.kelompok+")";pilihan.appendChild(op);}}
- body.innerHTML="";let totalSaldo=0,jumlahBersaldo=0,jumlahAktif=0;
- for(const a of accounts||[]){const nomor=a.nomor_rekening||await assignNumber(a);const saldo=Number(a.saldo)||0;totalSaldo+=saldo;if(saldo>0)jumlahBersaldo++;if(a.status==="aktif")jumlahAktif++;const tr=document.createElement("tr");[nomor,a.kelompok,a.nama_pemilik,a.status,fmt(saldo)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr);}
- if(!accounts?.length)body.innerHTML='<tr><td colspan="5">Belum ada rekening.</td></tr>';
- const totalRekening=(accounts||[]).length;const persen=Math.min(100,totalRekening/500*100);
- document.getElementById("kapasitasLabel").textContent=totalRekening+" / 500 rekening";
- document.getElementById("sisaKapasitas").textContent="Sisa kapasitas: "+Math.max(0,500-totalRekening)+" rekening";
- document.getElementById("kapasitasBar").style.width=persen+"%";
- document.getElementById("jumlahSantri").textContent=(accounts||[]).filter(a=>a.kelompok==="santri").length;
- document.getElementById("jumlahPengurus").textContent=(accounts||[]).filter(a=>a.kelompok==="pengurus").length;
- document.getElementById("jumlahPembina").textContent=(accounts||[]).filter(a=>a.kelompok==="pembina").length;
- document.getElementById("jumlahRekening").textContent=jumlahAktif;
- document.getElementById("totalSaldoNasabah").textContent=fmt(totalSaldo);
- document.getElementById("rekeningBersaldo").textContent=jumlahBersaldo;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let products=[],accounts=[],balances=[],students=[],transactions=[];
+const prodMap=()=>new Map(products.map(p=>[String(p.id),p]));
+const balanceMap=()=>new Map(balances.map(b=>[String(b.id),Number(b.saldo)||0]));
+async function init(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){location.href="admin.html";return;}
+ const {data:p,error}=await db.from("profil_pengguna").select("nama,peran").eq("id",session.user.id).single();
+ if(error||p?.peran!=="admin"){await db.auth.signOut();location.href="admin.html";return;}
+ el("status").textContent="Login sebagai Administrator: "+p.nama;
+ const today=new Date().toISOString().slice(0,10);el("laporanDari").value=today.slice(0,8)+"01";el("laporanSampai").value=today;
+ await Promise.all([muatProduk(),muatSantri()]);
+ await muatSemua();
 }
-async function assignNumber(a){const prefix={santri:"001",pengurus:"002",pembina:"003"}[a.kelompok];const nomor=prefix+"-"+String(a.id).padStart(6,"0");await db.from("bank_rekening").update({nomor_rekening:nomor}).eq("id",a.id);return nomor;}
-document.getElementById("formTransaksi").addEventListener("submit",async e=>{e.preventDefault();const msg=document.getElementById("msgTransaksi");msg.textContent="Menyimpan transaksi...";const {data,error}=await db.rpc("catat_transaksi_bank",{p_rekening_id:Number(document.getElementById("rekening").value),p_jenis:document.getElementById("jenisTransaksi").value,p_jumlah:Number(document.getElementById("jumlah").value),p_keterangan:document.getElementById("keterangan").value});if(error){msg.textContent="Transaksi gagal: "+error.message;return;}msg.textContent="Transaksi berhasil disimpan (ID: "+data+").";await tampilkanBukti(Number(data));e.target.reset();await muat();});
-async function buatLaporan(){
- const dari=document.getElementById("laporanDari").value;
- const sampai=document.getElementById("laporanSampai").value;
- const msg=document.getElementById("laporanMsg");
- if(!dari||!sampai){msg.textContent="Pilih tanggal awal dan akhir.";return;}
- if(dari>sampai){msg.textContent="Tanggal awal tidak boleh melewati tanggal akhir.";return;}
- msg.textContent="Mengambil data laporan...";
- const awal=new Date(dari+"T00:00:00");
- const akhir=new Date(sampai+"T23:59:59.999");
- let tx=[];let offset=0;while(true){const {data,error}=await db.from("bank_transaksi").select("id,rekening_id,tanggal,jenis,jumlah,keterangan").gte("tanggal",awal.toISOString()).lte("tanggal",akhir.toISOString()).order("tanggal",{ascending:false}).range(offset,offset+999);if(error){msg.textContent="Laporan gagal dimuat: "+error.message;return;}tx=tx.concat(data||[]);if(!data||data.length<1000)break;offset+=1000;}
- const {data:accounts,error:ae}=await db.from("bank_rekening").select("id,nomor_rekening,nama_pemilik");
- if(ae){msg.textContent="Data rekening gagal dimuat: "+ae.message;return;}
- const byId=new Map((accounts||[]).map(a=>[String(a.id),a]));
- let masuk=0,keluar=0;const rows=document.getElementById("laporanRows");rows.innerHTML="";
- for(const t of tx||[]){const a=byId.get(String(t.rekening_id));if(t.jenis==="setoran")masuk+=Number(t.jumlah);else if(t.jenis==="penarikan")keluar+=Number(t.jumlah);const tr=document.createElement("tr");[new Date(t.tanggal).toLocaleString("id-ID"),a?.nomor_rekening||"-",a?.nama_pemilik||"-",t.jenis,fmt(t.jumlah),t.keterangan||"-"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});rows.appendChild(tr);}
- if(!tx?.length)rows.innerHTML='<tr><td colspan="6">Tidak ada transaksi pada rentang tanggal ini.</td></tr>';
- document.getElementById("totalSetoran").textContent=fmt(masuk);document.getElementById("totalPenarikan").textContent=fmt(keluar);document.getElementById("saldoBersih").textContent=fmt(masuk-keluar);
- msg.textContent="Laporan berisi "+(tx||[]).length+" transaksi.";
+async function muatProduk(){
+ const {data,error}=await db.from("bank_jenis_tabungan").select("id,kode,nama,tujuan,prefix_rekening,aktif,urutan").order("urutan");
+ if(error){el("produkCards").textContent="Gagal memuat produk: "+error.message;return;}
+ products=data||[];
+ const active=products.filter(p=>p.aktif);
+ const options=active.map(p=>'<option value="'+p.id+'">'+esc(p.kode+' - '+p.nama)+'</option>').join("");
+ el("produk").innerHTML=options;
+ el("filterProduk").innerHTML='<option value="">Semua Produk</option>'+options;
+ el("laporanProduk").innerHTML='<option value="">Semua Produk</option>'+options;
+ renderProductCards();
 }
+function renderProductCards(){
+ const bm=balanceMap();
+ el("produkCards").innerHTML=products.map(p=>{
+  const own=accounts.filter(a=>String(a.jenis_tabungan_id)===String(p.id));
+  const sum=own.reduce((n,a)=>n+(bm.get(String(a.id))||0),0);
+  return '<div class="product"><strong>'+esc(p.kode)+' • '+esc(p.nama)+'</strong><small>'+esc(p.tujuan)+'</small><b>'+fmt(sum)+'</b><small>'+own.length+' rekening • '+(p.aktif?'Produk aktif':'Produk nonaktif')+'</small></div>';
+ }).join("")||'<p class="muted">Belum ada produk tabungan.</p>';
+}
+async function muatSantri(){
+ const {data,error}=await db.from("santri").select("id,nis,nama_lengkap").order("nama_lengkap");
+ if(error){el("rekeningMsg").textContent="Data santri gagal dimuat: "+error.message;return;}
+ students=data||[];
+ el("santri").innerHTML='<option value="">Pilih santri</option>'+students.map(s=>'<option value="'+s.id+'">'+esc(s.nis+' - '+s.nama_lengkap)+'</option>').join("");
+}
+el("kelompok").addEventListener("change",()=>{
+ const isStudent=el("kelompok").value==="santri";
+ el("santriWrap").hidden=!isStudent;
+ el("nama").readOnly=isStudent;
+ if(!isStudent){el("santri").value="";el("nama").value="";}
+});
+el("santri").addEventListener("change",()=>{
+ const s=students.find(x=>String(x.id)===el("santri").value);
+ if(s)el("nama").value=s.nama_lengkap;
+});
+async function muatSemua(){
+ el("rekeningRows").innerHTML='<tr><td colspan="6">Memuat rekening...</td></tr>';
+ const [ar,br,pr]=await Promise.all([
+  db.from("bank_rekening").select("id,nomor_rekening,kelompok,nama_pemilik,status,jenis_tabungan_id,santri_id").order("id",{ascending:false}),
+  db.rpc("ringkasan_saldo_bank"),
+  db.from("bank_jenis_tabungan").select("id,kode,nama,tujuan,prefix_rekening,aktif,urutan").order("urutan")
+ ]);
+ if(ar.error||br.error||pr.error){el("rekeningRows").innerHTML='<tr><td colspan="6">Gagal memuat data: '+esc(ar.error?.message||br.error?.message||pr.error?.message)+'</td></tr>';return;}
+ accounts=ar.data||[];balances=br.data||[];products=pr.data||[];
+ const options=products.filter(p=>p.aktif).map(p=>'<option value="'+p.id+'">'+esc(p.kode+' - '+p.nama)+'</option>').join("");
+ el("produk").innerHTML=options;el("filterProduk").innerHTML='<option value="">Semua Produk</option>'+options;el("laporanProduk").innerHTML='<option value="">Semua Produk</option>'+options;
+ const bm=balanceMap(),pm=prodMap();
+ const total=accounts.reduce((n,a)=>n+(bm.get(String(a.id))||0),0);
+ el("kpiProduk").textContent=products.filter(p=>p.aktif).length;
+ el("kpiRekening").textContent=accounts.filter(a=>a.status==="aktif").length;
+ el("kpiSaldo").textContent=fmt(total);
+ el("kpiBersaldo").textContent=accounts.filter(a=>(bm.get(String(a.id))||0)>0).length;
+ renderProductCards();renderAccounts();
+ el("rekening").innerHTML='<option value="">Pilih rekening</option>'+accounts.filter(a=>a.status==="aktif").map(a=>{
+  const p=pm.get(String(a.jenis_tabungan_id));return '<option value="'+a.id+'">'+esc((a.nomor_rekening||"-")+" | "+a.nama_pemilik+" | "+(p?.nama||""))+'</option>';
+ }).join("");
+}
+function renderAccounts(){
+ const term=el("cari").value.trim().toLowerCase(),prod=el("filterProduk").value,group=el("filterKelompok").value;
+ const bm=balanceMap(),pm=prodMap();
+ const list=accounts.filter(a=>(!prod||String(a.jenis_tabungan_id)===prod)&&(!group||a.kelompok===group)&&(!term||(a.nama_pemilik||"").toLowerCase().includes(term)||(a.nomor_rekening||"").toLowerCase().includes(term)));
+ el("rekeningRows").innerHTML=list.map(a=>{
+  const p=pm.get(String(a.jenis_tabungan_id));
+  const groupName={orang_tua:"Orang Tua Santri",pembina:"Guru / Pembina",pengurus:"Pengurus",santri:"Santri"}[a.kelompok]||a.kelompok;
+  return '<tr><td><strong>'+esc(a.nomor_rekening||"-")+'</strong></td><td>'+esc(p?.kode+" - "+(p?.nama||"Produk tidak diketahui"))+'</td><td>'+esc(a.nama_pemilik)+'</td><td>'+esc(groupName)+'</td><td><span class="pill">'+esc(a.status)+'</span></td><td><strong>'+fmt(bm.get(String(a.id))||0)+'</strong></td></tr>';
+ }).join("")||'<tr><td colspan="6">Tidak ada rekening yang sesuai.</td></tr>';
+ el("jumlahTampil").textContent="Menampilkan "+list.length+" dari "+accounts.length+" rekening.";
+}
+el("cari").addEventListener("input",renderAccounts);el("filterProduk").addEventListener("change",renderAccounts);el("filterKelompok").addEventListener("change",renderAccounts);
+el("formRekening").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=el("btnBuatRekening");btn.disabled=true;
+ const group=el("kelompok").value,product=products.find(p=>String(p.id)===el("produk").value);
+ const sid=group==="santri"?(el("santri").value||null):null;
+ if(!product||!product.aktif){el("rekeningMsg").textContent="Pilih produk tabungan yang aktif.";btn.disabled=false;return;}
+ if(group==="santri"&&!sid){el("rekeningMsg").textContent="Pilih data santri terlebih dahulu.";btn.disabled=false;return;}
+ const payload={kelompok:group,nama_pemilik:el("nama").value.trim(),owner_user_id:el("ownerUid").value.trim()||null,santri_id:sid,jenis_tabungan_id:product.id};
+ const {data,error}=await db.from("bank_rekening").insert(payload).select("id").single();
+ if(error){el("rekeningMsg").textContent="Gagal membuka rekening: "+error.message;btn.disabled=false;return;}
+ const nomor=product.prefix_rekening+"-"+String(data.id).padStart(6,"0");
+ const {error:upError}=await db.from("bank_rekening").update({nomor_rekening:nomor}).eq("id",data.id);
+ if(upError){el("rekeningMsg").textContent="Rekening tercatat tetapi nomor rekening gagal disimpan: "+upError.message;btn.disabled=false;return;}
+ el("rekeningMsg").textContent="Rekening berhasil dibuka. Nomor rekening: "+nomor;el("rekeningMsg").className="msg ok";
+ e.target.reset();el("santriWrap").hidden=true;el("nama").readOnly=false;await muatSemua();btn.disabled=false;
+});
+el("formTransaksi").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=el("btnSimpanTransaksi");btn.disabled=true;el("transaksiMsg").textContent="Menyimpan transaksi...";
+ const rekeningId=Number(el("rekening").value);
+ const {data,error}=await db.rpc("catat_transaksi_bank",{p_rekening_id:rekeningId,p_jenis:el("jenis").value,p_jumlah:Number(el("jumlah").value),p_keterangan:el("keterangan").value});
+ if(error){el("transaksiMsg").textContent="Transaksi gagal: "+error.message;btn.disabled=false;return;}
+ el("transaksiMsg").textContent="Transaksi berhasil disimpan. Nomor transaksi: "+data;el("transaksiMsg").className="msg ok";
+ await tampilkanBukti(Number(data));e.target.reset();await muatSemua();btn.disabled=false;
+});
 async function tampilkanBukti(id){
  const {data:t,error}=await db.from("bank_transaksi").select("id,rekening_id,jenis,jumlah,keterangan,tanggal").eq("id",id).single();
- if(error){document.getElementById("msgTransaksi").textContent+=" Bukti tidak dapat dimuat: "+error.message;return;}
- const {data:a}=await db.from("bank_rekening").select("nomor_rekening,nama_pemilik,kelompok").eq("id",t.rekening_id).single();
- document.getElementById("buktiIsi").innerHTML="<strong>No. Transaksi:</strong> "+t.id+"<br><strong>Tanggal:</strong> "+new Date(t.tanggal).toLocaleString("id-ID")+"<br><strong>Nomor Rekening:</strong> "+esc(a?.nomor_rekening||"-")+"<br><strong>Nama Nasabah:</strong> "+esc(a?.nama_pemilik||"-")+"<br><strong>Kelompok:</strong> "+esc(a?.kelompok||"-")+"<br><strong>Jenis:</strong> "+esc(t.jenis)+"<br><strong>Jumlah:</strong> "+fmt(t.jumlah)+"<br><strong>Keterangan:</strong> "+esc(t.keterangan||"-");
- document.getElementById("buktiArea").style.display="block";
+ if(error)return;
+ const a=accounts.find(x=>String(x.id)===String(t.rekening_id)),p=products.find(x=>String(x.id)===String(a?.jenis_tabungan_id));
+ el("buktiIsi").innerHTML="<br><b>No. Transaksi:</b> "+t.id+"<br><b>Tanggal:</b> "+new Date(t.tanggal).toLocaleString("id-ID")+"<br><b>Nomor Rekening:</b> "+esc(a?.nomor_rekening||"-")+"<br><b>Nasabah:</b> "+esc(a?.nama_pemilik||"-")+"<br><b>Produk:</b> "+esc(p?.nama||"-")+"<br><b>Jenis:</b> "+esc(t.jenis)+"<br><b>Jumlah:</b> "+fmt(t.jumlah)+"<br><b>Keterangan:</b> "+esc(t.keterangan||"-");
+ el("buktiArea").hidden=false;
 }
-function cetakBukti(){const isi=document.getElementById("buktiIsi").innerHTML;const w=window.open("","_blank","width=700,height=700");if(!w){alert("Izinkan pop-up untuk mencetak bukti.");return;}w.document.write("<html><head><title>Bukti Transaksi Bank Mini</title><style>body{font-family:Arial;padding:35px;color:#183b2a}h2{color:#075333} .box{border:1px solid #aaa;padding:22px;border-radius:10px;line-height:2}</style></head><body><h2>BANK MINI AL-ITTIHAD</h2><p>PPTQ AL-ITTIHAD MALAKKE BELAWA</p><div class='box'>"+isi+"</div><p>Terima kasih telah menggunakan layanan Bank Mini Al-Ittihad.</p></body></html>");w.document.close();w.focus();w.print();}
-async function keluar(){await db.auth.signOut();location.href="admin.html"}init();
+function cetakBukti(){
+ const w=window.open("","_blank","width=700,height=700");if(!w){alert("Izinkan pop-up untuk mencetak bukti.");return;}
+ w.document.write("<html><head><title>Bukti Transaksi</title><style>body{font-family:Arial;padding:35px;color:#183b2a}h2{color:#075333}</style></head><body><h2>BANK MINI AL-ITTIHAD</h2><p>PPTQ AL-ITTIHAD MALAKKE BELAWA</p>"+el("buktiIsi").innerHTML+"<p>Terima kasih.</p></body></html>");w.document.close();w.focus();w.print();
+}
+async function buatLaporan(){
+ const dari=el("laporanDari").value,sampai=el("laporanSampai").value,produk=el("laporanProduk").value,msg=el("laporanMsg");
+ if(!dari||!sampai){msg.textContent="Pilih tanggal awal dan akhir.";return;}
+ if(dari>sampai){msg.textContent="Tanggal awal tidak boleh melewati tanggal akhir.";return;}
+ msg.textContent="Mengambil transaksi...";
+ const awal=new Date(dari+"T00:00:00"),akhir=new Date(sampai+"T23:59:59.999");
+ const {data,error}=await db.from("bank_transaksi").select("id,rekening_id,jenis,jumlah,keterangan,tanggal").gte("tanggal",awal.toISOString()).lte("tanggal",akhir.toISOString()).order("tanggal",{ascending:false}).limit(5000);
+ if(error){msg.textContent="Laporan gagal dimuat: "+error.message;return;}
+ const am=new Map(accounts.map(a=>[String(a.id),a])),pm=prodMap();
+ const list=(data||[]).filter(t=>{const a=am.get(String(t.rekening_id));return a&&(!produk||String(a.jenis_tabungan_id)===produk);});
+ let masuk=0,keluar=0;
+ el("laporanRows").innerHTML=list.map(t=>{
+  const a=am.get(String(t.rekening_id)),p=pm.get(String(a.jenis_tabungan_id));
+  if(t.jenis==="setoran")masuk+=Number(t.jumlah);else keluar+=Number(t.jumlah);
+  return '<tr><td>'+new Date(t.tanggal).toLocaleString("id-ID")+'</td><td>'+esc(a.nomor_rekening||"-")+'</td><td>'+esc(p?.nama||"-")+'</td><td>'+esc(a.nama_pemilik)+'</td><td>'+esc(t.jenis)+'</td><td>'+fmt(t.jumlah)+'</td><td>'+esc(t.keterangan||"-")+'</td></tr>';
+ }).join("")||'<tr><td colspan="7">Tidak ada transaksi pada periode ini.</td></tr>';
+ el("totalSetoran").textContent=fmt(masuk);el("totalPenarikan").textContent=fmt(keluar);el("saldoBersih").textContent=fmt(masuk-keluar);el("jumlahTransaksi").textContent=list.length;
+ msg.textContent="Laporan menampilkan "+list.length+" transaksi.";
+}
+async function keluar(){await db.auth.signOut();location.href="admin.html";}
+init();
 </script></body></html>
