@@ -80,6 +80,11 @@ th {
         <button onclick="keluar()">KELUAR</button>
     </div>
 
+    <div class="card" id="notifikasiCard">
+        <h3>🔔 Notifikasi BANK MINI MSA AL-ITTIHAD <span id="jumlahNotifikasi"></span></h3>
+        <div id="daftarNotifikasi">Memuat notifikasi...</div>
+    </div>
+
     <div id="daftarAnak">
         <div class="card">Memuat data anak...</div>
     </div>
@@ -446,12 +451,49 @@ card.appendChild(tombolCetak);
     }
 }
 
+async function muatNotifikasi() {
+    const area = document.getElementById("daftarNotifikasi");
+    const badge = document.getElementById("jumlahNotifikasi");
+    const { data, error } = await supabaseClient
+        .from("bank_notifikasi")
+        .select("id,judul,pesan,jenis,dibaca,created_at")
+        .order("created_at", { ascending: false })
+        .limit(15);
+    if (error) { area.textContent = "Notifikasi belum dapat dimuat."; return; }
+    const rows = data || [];
+    badge.textContent = rows.filter(x => !x.dibaca).length
+        ? "(" + rows.filter(x => !x.dibaca).length + " belum dibaca)" : "";
+    area.replaceChildren();
+    if (!rows.length) { area.textContent = "Belum ada notifikasi."; return; }
+    rows.forEach(n => {
+        const item = document.createElement("div");
+        item.style.cssText = "padding:12px;margin:8px 0;border:1px solid #dbe5dd;border-radius:9px;background:" + (n.dibaca ? "#fff" : "#f0fdf4");
+        const title = document.createElement("strong");
+        title.textContent = (n.dibaca ? "" : "● ") + n.judul;
+        const msg = document.createElement("p"); msg.textContent = n.pesan; msg.style.margin = "6px 0";
+        const time = document.createElement("small"); time.textContent = new Date(n.created_at).toLocaleString("id-ID");
+        item.append(title, msg, time);
+        if (!n.dibaca) {
+            const btn = document.createElement("button");
+            btn.textContent = "Tandai dibaca"; btn.style.cssText = "margin-left:10px;background:#166534;padding:6px 10px";
+            btn.onclick = async () => {
+                const { error: e } = await supabaseClient.from("bank_notifikasi").update({dibaca:true}).eq("id",n.id);
+                if (!e) muatNotifikasi();
+            };
+            item.append(btn);
+        }
+        area.append(item);
+    });
+}
+setInterval(muatNotifikasi, 30000);
+
 async function keluar() {
     await supabaseClient.auth.signOut();
     window.location.href = "login-orangtua.html";
 }
 
 muatDashboard();
+muatNotifikasi();
 </script>
 
 </body>
