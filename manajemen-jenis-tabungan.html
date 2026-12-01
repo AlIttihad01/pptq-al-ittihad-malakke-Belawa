@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manajemen Jenis Tabungan - BANK MINI AL-ITTIHAD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f7f4;color:#24352c}
+header{background:#075333;color:#fff;text-align:center;padding:22px 14px}main{max-width:1100px;margin:22px auto;padding:0 14px}
+.card{background:#fff;border:1px solid #e1e9e2;border-radius:12px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+input,select{width:100%;padding:11px;border:1px solid #ccd6ce;border-radius:7px;margin:6px 0 12px}
+button,.btn{display:inline-block;border:0;border-radius:7px;padding:10px 14px;background:#08734b;color:white;text-decoration:none;cursor:pointer}
+.btn.secondary{background:#e5c36b;color:#183d2b}.muted{color:#65746a;font-size:13px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;border-bottom:1px solid #e5eae6;text-align:left}th{background:#e8f2eb}
+.msg{margin:8px 0;color:#9b2525}.ok{color:#166534}.pill{display:inline-block;padding:3px 8px;background:#e8f2eb;border-radius:20px;font-size:12px}
+</style></head><body>
+<header><h2 style="margin:0;color:white">MANAJEMEN JENIS TABUNGAN</h2><p style="margin:6px 0">BANK MINI AL-ITTIHAD • PPTQ AL-ITTIHAD MALAKKE</p></header>
+<main>
+<div class="card"><p id="status">Memeriksa akses administrator...</p><a class="btn secondary" href="dashboard-bank-admin.html">Kembali ke Administrasi Bank Mini</a> <button onclick="keluar()">Keluar</button></div>
+<div class="card"><h3>10 Produk Tabungan</h3><p class="muted">Admin dapat mengaktifkan atau menonaktifkan produk. Produk yang sudah memiliki rekening tidak dihapus.</p><div class="tablewrap"><table><thead><tr><th>Kode</th><th>Nama Produk</th><th>Tujuan</th><th>Prefix Rekening</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="produkRows"><tr><td colspan="6">Memuat...</td></tr></tbody></table></div><p id="produkMsg" class="msg"></p></div>
+<div class="card"><h3>Pembukaan Rekening Baru</h3><form id="formRekening">
+<div class="grid"><div><label>Jenis Tabungan</label><select id="produk" required></select></div><div><label>Kelompok Nasabah</label><select id="kelompok" required><option value="orang_tua">Orang Tua Santri</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option></select></div></div>
+<label>Nama Pemilik Rekening</label><input id="nama" required placeholder="Nama lengkap pemilik">
+<div id="santriWrap" style="display:none"><label>Pilih Data Santri</label><select id="santri"><option value="">Pilih santri</option></select></div>
+<label>User ID Supabase pemilik (opsional)</label><input id="ownerUid" placeholder="UUID akun login pemilik rekening">
+<p class="muted">Untuk orang tua, guru, atau pengurus, isi User ID jika pemilik sudah mempunyai akun login. Untuk santri, pilih data santri yang sesuai. Satu santri dapat memiliki beberapa rekening untuk produk berbeda.</p>
+<button type="submit">Buat Rekening</button></form><p id="rekeningMsg" class="msg"></p></div>
+<div class="card"><h3>Catat Setoran / Penarikan</h3><form id="formTransaksi"><label>Pilih Rekening</label><select id="rekening" required><option value="">Memuat rekening...</option></select><div class="grid"><div><label>Jenis Transaksi</label><select id="jenis"><option value="setoran">Setoran</option><option value="penarikan">Penarikan</option></select></div><div><label>Jumlah (Rupiah)</label><input id="jumlah" type="number" min="1" step="1" required placeholder="Contoh: 50000"></div></div><label>Keterangan</label><input id="keterangan" placeholder="Keterangan transaksi"><button type="submit">Simpan Transaksi</button></form><p id="transaksiMsg" class="msg"></p></div>
+<div class="card"><h3>Daftar Rekening dan Saldo</h3><button onclick="muatSemua()">Perbarui Data</button><div class="tablewrap"><table><thead><tr><th>Nomor Rekening</th><th>Jenis Tabungan</th><th>Kelompok</th><th>Nama Pemilik</th><th>Status</th><th>Saldo</th></tr></thead><tbody id="rekeningRows"><tr><td colspan="6">Memuat...</td></tr></tbody></table></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const fmt=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
+const el=id=>document.getElementById(id);let products=[],students=[];
+async function init(){
+ const {data:{session}}=await db.auth.getSession();if(!session){location.href="admin.html";return;}
+ const {data:p,error}=await db.from("profil_pengguna").select("nama,peran").eq("id",session.user.id).single();
+ if(error||p?.peran!=="admin"){await db.auth.signOut();location.href="admin.html";return;}
+ el("status").textContent="Login sebagai administrator: "+p.nama;
+ await Promise.all([muatProduk(),muatSantri()]);await muatSemua();
+}
+async function muatProduk(){
+ const {data,error}=await db.from("bank_jenis_tabungan").select("*").order("urutan");
+ if(error){el("produkMsg").textContent="Gagal memuat produk: "+error.message;return;}
+ products=data||[];const active=products.filter(x=>x.aktif);
+ el("produk").innerHTML=active.map(x=>'<option value="'+x.id+'">'+x.kode+' - '+x.nama+'</option>').join("");
+ el("produkRows").innerHTML=products.map(x=>'<tr><td>'+x.kode+'</td><td>'+x.nama+'</td><td>'+x.tujuan+'</td><td>'+x.prefix_rekening+'</td><td><span class="pill">'+(x.aktif?"Aktif":"Nonaktif")+'</span></td><td><button type="button" onclick="ubahProduk('+x.id+','+(!x.aktif)+')">'+(x.aktif?"Nonaktifkan":"Aktifkan")+'</button></td></tr>').join("");
+}
+async function ubahProduk(id,aktif){
+ const {error}=await db.from("bank_jenis_tabungan").update({aktif}).eq("id",id);
+ el("produkMsg").textContent=error?"Gagal mengubah status: "+error.message:"Status produk berhasil diperbarui.";
+ await muatProduk();
+}
+async function muatSantri(){
+ const {data,error}=await db.from("santri").select("id,nama_lengkap").order("nama_lengkap");
+ if(error){el("rekeningMsg").textContent="Data santri gagal dimuat: "+error.message;return;}
+ students=data||[];el("santri").innerHTML='<option value="">Pilih santri</option>'+students.map(s=>'<option value="'+s.id+'">'+s.nis+' - '+s.nama_lengkap+'</option>').join("");
+}
+el("kelompok").addEventListener("change",()=>{el("santriWrap").style.display=el("kelompok").value==="santri"?"block":"none";if(el("kelompok").value==="santri")el("nama").readOnly=true;else el("nama").readOnly=false;});
+el("santri").addEventListener("change",()=>{const s=students.find(x=>String(x.id)===el("santri").value);if(s)el("nama").value=s.nama_lengkap;});
+el("formRekening").addEventListener("submit",async e=>{
+ e.preventDefault();const group=el("kelompok").value,product=products.find(x=>String(x.id)===el("produk").value);
+ if(!product){el("rekeningMsg").textContent="Pilih jenis tabungan aktif.";return;}
+ const sid=group==="santri"?(el("santri").value||null):null;
+ if(group==="santri"&&!sid){el("rekeningMsg").textContent="Pilih data santri terlebih dahulu.";return;}
+ const payload={kelompok:group,nama_pemilik:el("nama").value.trim(),owner_user_id:el("ownerUid").value.trim()||null,santri_id:sid,jenis_tabungan_id:product.id};
+ const {data,error}=await db.from("bank_rekening").insert(payload).select("id").single();
+ if(error){el("rekeningMsg").textContent="Gagal membuat rekening: "+error.message;return;}
+ const nomor=product.prefix_rekening+"-"+String(data.id).padStart(6,"0");
+ const {error:updateError}=await db.from("bank_rekening").update({nomor_rekening:nomor}).eq("id",data.id);
+ if(updateError){el("rekeningMsg").textContent="Rekening dibuat tetapi nomor belum tersimpan: "+updateError.message;return;}
+ el("rekeningMsg").textContent="Rekening berhasil dibuat: "+nomor;el("rekeningMsg").className="msg ok";e.target.reset();el("santriWrap").style.display="none";await muatSemua();
+});
+async function muatSemua(){
+ const [{data:accounts,error:ae},{data:balances,error:be}]=await Promise.all([
+  db.from("bank_rekening").select("id,nomor_rekening,kelompok,nama_pemilik,status,jenis_tabungan_id").order("id",{ascending:false}),
+  db.rpc("ringkasan_saldo_bank")
+ ]);
+ if(ae||be){el("rekeningRows").innerHTML='<tr><td colspan="6">Gagal memuat: '+(ae?.message||be?.message)+'</td></tr>';return;}
+ const bal=new Map((balances||[]).map(x=>[String(x.id),Number(x.saldo)||0]));
+ const prod=new Map(products.map(x=>[String(x.id),x.nama]));
+ el("rekeningRows").innerHTML=(accounts||[]).map(a=>'<tr><td>'+(a.nomor_rekening||"-")+'</td><td>'+ (prod.get(String(a.jenis_tabungan_id))||"-")+'</td><td>'+a.kelompok+'</td><td>'+a.nama_pemilik+'</td><td>'+a.status+'</td><td>'+fmt(bal.get(String(a.id))||0)+'</td></tr>').join("")||'<tr><td colspan="6">Belum ada rekening.</td></tr>';
+ el("rekening").innerHTML='<option value="">Pilih rekening</option>'+(accounts||[]).filter(a=>a.status==="aktif").map(a=>'<option value="'+a.id+'">'+a.nomor_rekening+' | '+a.nama_pemilik+' | '+(prod.get(String(a.jenis_tabungan_id))||"")+'</option>').join("");
+}
+el("formTransaksi").addEventListener("submit",async e=>{
+ e.preventDefault();el("transaksiMsg").textContent="Menyimpan transaksi...";
+ const {data,error}=await db.rpc("catat_transaksi_bank",{p_rekening_id:Number(el("rekening").value),p_jenis:el("jenis").value,p_jumlah:Number(el("jumlah").value),p_keterangan:el("keterangan").value});
+ if(error){el("transaksiMsg").textContent="Transaksi gagal: "+error.message;return;}
+ el("transaksiMsg").textContent="Transaksi berhasil disimpan. Nomor transaksi: "+data;el("transaksiMsg").className="msg ok";e.target.reset();await muatSemua();
+});
+async function keluar(){await db.auth.signOut();location.href="admin.html"}init();
+</script></body></html>
