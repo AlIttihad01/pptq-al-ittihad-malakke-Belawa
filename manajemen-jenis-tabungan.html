@@ -52,7 +52,7 @@ async function ubahProduk(id,aktif){
  await muatProduk();
 }
 async function muatSantri(){
- const {data,error}=await db.from("santri").select("id,nama_lengkap").order("nama_lengkap");
+ const {data,error}=await db.from("santri").select("id,nis,nama_lengkap").order("nama_lengkap");
  if(error){el("rekeningMsg").textContent="Data santri gagal dimuat: "+error.message;return;}
  students=data||[];el("santri").innerHTML='<option value="">Pilih santri</option>'+students.map(s=>'<option value="'+s.id+'">'+s.nis+' - '+s.nama_lengkap+'</option>').join("");
 }
