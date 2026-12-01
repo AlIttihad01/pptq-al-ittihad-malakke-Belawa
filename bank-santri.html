@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BANK MINI AL-ITTIHAD | PPTQ Al-Ittihad</title>
+<title>BANK MINI MSA AL-ITTIHAD | PPTQ Al-Ittihad</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f4f2;color:#332b2d;font-family:Arial,sans-serif}
 header{background:linear-gradient(135deg,#713b4b,#8b4656);color:white;padding:25px 16px;text-align:center}
@@ -17,12 +17,12 @@ button.secondary,a.secondary{background:#eee4e6;color:#713b4b}.error{color:#b423
 footer{text-align:center;padding:24px;color:#786b6e;font-size:13px}
 </style></head>
 <body>
-<header><h1 style="color:white;margin:0">🏦 BANK MINI AL-ITTIHAD</h1><p style="margin:7px 0 0">PPTQ AL-ITTIHAD MALAKKE BELAWA</p><p style="margin:4px 0 0;font-size:13px">Layanan Tabungan Santri</p></header>
+<header><h1 style="color:white;margin:0">🏦 BANK MINI MSA AL-ITTIHAD</h1><p style="margin:7px 0 0">PPTQ AL-ITTIHAD MALAKKE BELAWA</p><p style="margin:4px 0 0;font-size:13px">Layanan Tabungan Santri</p></header>
 <main>
-<div class="card" id="welcome"><h2>Assalamu'alaikum</h2><p>Selamat datang di layanan BANK MINI AL-ITTIHAD. Orang tua, santri, pengurus, dan pembina dapat melihat rekening, saldo, serta mutasi sesuai akses akun masing-masing.</p><p class="muted">Silakan masuk menggunakan akun yang telah didaftarkan dan ditautkan oleh administrator.</p><a class="btn" href="login-orangtua.html?next=bank-santri.html">LOGIN NASABAH</a> <a class="btn secondary" href="index.html">Kembali ke Website</a></div>
+<div class="card" id="welcome"><h2>Assalamu'alaikum</h2><p>Selamat datang di layanan BANK MINI MSA AL-ITTIHAD. Orang tua, santri, pengurus, dan pembina dapat melihat rekening, saldo, serta mutasi sesuai akses akun masing-masing.</p><p class="muted">Silakan masuk menggunakan akun yang telah didaftarkan dan ditautkan oleh administrator.</p><a class="btn" href="login-orangtua.html?next=bank-santri.html">LOGIN NASABAH</a> <a class="btn secondary" href="index.html">Kembali ke Website</a></div>
 <div id="app" class="hidden"><div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 style="margin:0">Rekening Tabungan Keluarga</h2><p id="parentName" class="muted"></p></div><button onclick="keluar()">Keluar</button></div></div>
 <div id="children"></div><p id="message" class="error"></p></div>
-</main><footer>BANK MINI AL-ITTIHAD · Seluruh transaksi dicatat dalam Rupiah (IDR)</footer>
+</main><footer>BANK MINI MSA AL-ITTIHAD · Seluruh transaksi dicatat dalam Rupiah (IDR)</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://cpdkqqxvjfbcoucelhmr.supabase.co";
@@ -45,7 +45,7 @@ async function tampilkanRekeningPribadi(userId){
   const tarik=(rows||[]).filter(t=>t.jenis==="penarikan").reduce((v,t)=>v+Number(t.jumlah),0);
   const tr=(rows||[]).map(t=>'<tr><td>'+safe(new Date(t.tanggal).toLocaleDateString("id-ID"))+'</td><td>'+safe(t.jenis==="setoran"?"Setoran":"Penarikan")+'</td><td>'+safe(rupiah(t.jumlah))+'</td><td>'+safe(t.keterangan||"-")+'</td></tr>').join("");
   const card=document.createElement("section");card.className="card";
-  card.innerHTML='<div class="account"><h3>BUKU REKENING BANK MINI AL-ITTIHAD</h3><div class="muted" style="color:#f5e7ea">NAMA PEMILIK REKENING</div><strong>'+safe(a.nama_pemilik)+'</strong><p style="margin:10px 0 3px;color:#f5e7ea;font-size:13px">NOMOR REKENING</p><div class="number">'+safe(a.nomor_rekening||"-")+'</div><p style="margin:8px 0 0;color:#f5e7ea;font-size:12px">Kelompok: '+safe(a.kelompok)+'</p></div><div class="stats"><div class="stat">Saldo saat ini<strong>'+rupiah(saldo)+'</strong></div><div class="stat">Total setoran<strong>'+rupiah(setoran)+'</strong></div><div class="stat">Total penarikan<strong>'+rupiah(tarik)+'</strong></div></div><h3>Mutasi Rekening</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody>'+(tr||'<tr><td colspan="4">Belum ada transaksi.</td></tr>')+'</tbody></table></div><button class="secondary" onclick="window.print()">Cetak Buku Tabungan</button>';
+  card.innerHTML='<div class="account"><h3>BUKU REKENING BANK MINI MSA AL-ITTIHAD</h3><div class="muted" style="color:#f5e7ea">NAMA PEMILIK REKENING</div><strong>'+safe(a.nama_pemilik)+'</strong><p style="margin:10px 0 3px;color:#f5e7ea;font-size:13px">NOMOR REKENING</p><div class="number">'+safe(a.nomor_rekening||"-")+'</div><p style="margin:8px 0 0;color:#f5e7ea;font-size:12px">Kelompok: '+safe(a.kelompok)+'</p></div><div class="stats"><div class="stat">Saldo saat ini<strong>'+rupiah(saldo)+'</strong></div><div class="stat">Total setoran<strong>'+rupiah(setoran)+'</strong></div><div class="stat">Total penarikan<strong>'+rupiah(tarik)+'</strong></div></div><h3>Mutasi Rekening</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody>'+(tr||'<tr><td colspan="4">Belum ada transaksi.</td></tr>')+'</tbody></table></div><button class="secondary" onclick="window.print()">Cetak Buku Tabungan</button>';
   root.appendChild(card);
  }
 }
@@ -79,7 +79,7 @@ async function init(){
   const tarik=rows.filter(t=>t.jenis==="penarikan").reduce((v,t)=>v+Number(t.jumlah),0);
   const tr=rows.map(t=>'<tr><td>'+safe(new Date(t.tanggal).toLocaleDateString("id-ID"))+'</td><td>'+safe(t.jenis==="setoran"?"Setoran":"Penarikan")+'</td><td>'+safe(rupiah(t.jumlah))+'</td><td>'+safe(t.keterangan||"-")+'</td></tr>').join("");
   const card=document.createElement("section");card.className="card";
-  card.innerHTML='<div class="account"><h3>BUKU REKENING TABUNGAN SANTRI</h3><div class="muted" style="color:#f5e7ea">NAMA PEMILIK REKENING</div><strong>'+safe(s.nama_lengkap)+'</strong><p style="margin:10px 0 3px;color:#f5e7ea;font-size:13px">NOMOR REKENING</p><div class="number">'+nomorRekening(account)+'</div><p style="margin:8px 0 0;color:#f5e7ea;font-size:12px">NIS: '+safe(s.nis)+' · Kelas: '+safe(s.kelas||"-")+'</p></div><div class="stats"><div class="stat">Saldo saat ini<strong>'+rupiah(saldo)+'</strong></div><div class="stat">Total setoran<strong>'+rupiah(setoran)+'</strong></div><div class="stat">Total penarikan<strong>'+rupiah(tarik)+'</strong></div></div><h3>Mutasi Rekening</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody>'+(tr||'<tr><td colspan="4">Belum ada transaksi.</td></tr>')+'</tbody></table></div><p class="muted">Rekening ini merupakan bagian dari sistem Bank Mini Al-Ittihad.</p><button class="secondary" onclick="window.print()">Cetak Buku Tabungan</button>';
+  card.innerHTML='<div class="account"><h3>BUKU REKENING TABUNGAN SANTRI</h3><div class="muted" style="color:#f5e7ea">NAMA PEMILIK REKENING</div><strong>'+safe(s.nama_lengkap)+'</strong><p style="margin:10px 0 3px;color:#f5e7ea;font-size:13px">NOMOR REKENING</p><div class="number">'+nomorRekening(account)+'</div><p style="margin:8px 0 0;color:#f5e7ea;font-size:12px">NIS: '+safe(s.nis)+' · Kelas: '+safe(s.kelas||"-")+'</p></div><div class="stats"><div class="stat">Saldo saat ini<strong>'+rupiah(saldo)+'</strong></div><div class="stat">Total setoran<strong>'+rupiah(setoran)+'</strong></div><div class="stat">Total penarikan<strong>'+rupiah(tarik)+'</strong></div></div><h3>Mutasi Rekening</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody>'+(tr||'<tr><td colspan="4">Belum ada transaksi.</td></tr>')+'</tbody></table></div><p class="muted">Rekening ini merupakan bagian dari sistem BANK MINI MSA AL-ITTIHAD.</p><button class="secondary" onclick="window.print()">Cetak Buku Tabungan</button>';
   root.appendChild(card);
  }
 }
