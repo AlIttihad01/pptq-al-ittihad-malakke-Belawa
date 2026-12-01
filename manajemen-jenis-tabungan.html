@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manajemen Jenis Tabungan - BANK MINI AL-ITTIHAD</title>
+<title>Manajemen Jenis Tabungan - BANK MINI MSA AL-ITTIHAD</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f7f4;color:#24352c}
 header{background:#075333;color:#fff;text-align:center;padding:22px 14px}main{max-width:1100px;margin:22px auto;padding:0 14px}
@@ -14,9 +14,9 @@ button,.btn{display:inline-block;border:0;border-radius:7px;padding:10px 14px;ba
 .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;border-bottom:1px solid #e5eae6;text-align:left}th{background:#e8f2eb}
 .msg{margin:8px 0;color:#9b2525}.ok{color:#166534}.pill{display:inline-block;padding:3px 8px;background:#e8f2eb;border-radius:20px;font-size:12px}
 </style></head><body>
-<header><h2 style="margin:0;color:white">MANAJEMEN JENIS TABUNGAN</h2><p style="margin:6px 0">BANK MINI AL-ITTIHAD • PPTQ AL-ITTIHAD MALAKKE</p></header>
+<header><h2 style="margin:0;color:white">MANAJEMEN JENIS TABUNGAN</h2><p style="margin:6px 0">BANK MINI MSA AL-ITTIHAD • PPTQ AL-ITTIHAD MALAKKE</p></header>
 <main>
-<div class="card"><p id="status">Memeriksa akses administrator...</p><a class="btn secondary" href="dashboard-bank-admin.html">Kembali ke Administrasi Bank Mini</a> <button onclick="keluar()">Keluar</button></div>
+<div class="card"><p id="status">Memeriksa akses administrator...</p><a class="btn secondary" href="dashboard-bank-admin.html">Kembali ke Administrasi BANK MINI MSA AL-ITTIHAD</a> <button onclick="keluar()">Keluar</button></div>
 <div class="card"><h3>10 Produk Tabungan</h3><p class="muted">Admin dapat mengaktifkan atau menonaktifkan produk. Produk yang sudah memiliki rekening tidak dihapus.</p><div class="tablewrap"><table><thead><tr><th>Kode</th><th>Nama Produk</th><th>Tujuan</th><th>Prefix Rekening</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="produkRows"><tr><td colspan="6">Memuat...</td></tr></tbody></table></div><p id="produkMsg" class="msg"></p></div>
 <div class="card"><h3>Pembukaan Rekening Baru</h3><form id="formRekening">
 <div class="grid"><div><label>Jenis Tabungan</label><select id="produk" required></select></div><div><label>Kelompok Nasabah</label><select id="kelompok" required><option value="orang_tua">Orang Tua Santri</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option></select></div></div>
