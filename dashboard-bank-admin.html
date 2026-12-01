@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dasbor Administrasi BANK MINI AL-ITTIHAD</title>
+<title>Dasbor Administrasi BANK MINI MSA AL-ITTIHAD</title>
 <style>
 :root{--green:#08734b;--dark:#075333;--bg:#f3f6f5;--line:#dfe7e3;--muted:#64746a}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#1f2937}
@@ -26,7 +26,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media print{header .no-print,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
 </style></head>
 <body>
-<header><h1>BANK MINI AL-ITTIHAD</h1><p>Dasbor Administrasi 10 Produk Tabungan • PPTQ Al-Ittihad Malakke Belawa</p></header>
+<header><h1>BANK MINI MSA AL-ITTIHAD</h1><p>Dasbor Administrasi 10 Produk Tabungan • PPTQ Al-Ittihad Malakke Belawa</p></header>
 <main>
 <section class="card topbar">
  <div><strong id="status">Memeriksa akses administrator...</strong><div class="muted">Pengelolaan rekening, setoran, penarikan, dan laporan nasabah</div></div>
@@ -34,7 +34,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </section>
 
 <section class="card">
- <div class="section-title"><h2>Ringkasan BANK MINI</h2><button class="secondary no-print" onclick="muatSemua()">Perbarui Data</button></div>
+ <div class="section-title"><h2>Ringkasan BANK MINI MSA AL-ITTIHAD</h2><button class="secondary no-print" onclick="muatSemua()">Perbarui Data</button></div>
  <div class="grid">
   <div class="stat"><small>Produk Tabungan Aktif</small><strong id="kpiProduk">0</strong></div>
   <div class="stat"><small>Jumlah Rekening Aktif</small><strong id="kpiRekening">0</strong></div>
@@ -104,7 +104,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
  <p id="laporanMsg" class="msg"></p>
  <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nomor Rekening</th><th>Produk</th><th>Nasabah</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="laporanRows"><tr><td colspan="7">Pilih tanggal lalu tampilkan laporan.</td></tr></tbody></table></div>
 </section>
-<footer class="muted" style="text-align:center;padding:18px">BANK MINI AL-ITTIHAD • Data rekening dan transaksi tersimpan pada sistem.</footer>
+<footer class="muted" style="text-align:center;padding:18px">BANK MINI MSA AL-ITTIHAD • Data rekening dan transaksi tersimpan pada sistem.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -226,7 +226,7 @@ async function tampilkanBukti(id){
 }
 function cetakBukti(){
  const w=window.open("","_blank","width=700,height=700");if(!w){alert("Izinkan pop-up untuk mencetak bukti.");return;}
- w.document.write("<html><head><title>Bukti Transaksi</title><style>body{font-family:Arial;padding:35px;color:#183b2a}h2{color:#075333}</style></head><body><h2>BANK MINI AL-ITTIHAD</h2><p>PPTQ AL-ITTIHAD MALAKKE BELAWA</p>"+el("buktiIsi").innerHTML+"<p>Terima kasih.</p></body></html>");w.document.close();w.focus();w.print();
+ w.document.write("<html><head><title>Bukti Transaksi</title><style>body{font-family:Arial;padding:35px;color:#183b2a}h2{color:#075333}</style></head><body><h2>BANK MINI MSA AL-ITTIHAD</h2><p>PPTQ AL-ITTIHAD MALAKKE BELAWA</p>"+el("buktiIsi").innerHTML+"<p>Terima kasih.</p></body></html>");w.document.close();w.focus();w.print();
 }
 async function buatLaporan(){
  const dari=el("laporanDari").value,sampai=el("laporanSampai").value,produk=el("laporanProduk").value,msg=el("laporanMsg");
