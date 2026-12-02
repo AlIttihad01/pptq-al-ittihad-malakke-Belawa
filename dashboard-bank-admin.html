@@ -30,7 +30,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <main>
 <section class="card topbar">
  <div><strong id="status">Memeriksa akses administrator...</strong><div class="muted">Pengelolaan rekening, setoran, penarikan, dan laporan nasabah</div></div>
- <div class="actions no-print"><a class="btn secondary" href="dashboard-admin.html">Kembali ke Dashboard Admin</a><a class="btn secondary" href="manajemen-jenis-tabungan.html">Pengaturan Produk</a><a class="btn secondary" href="scan-qr-bank.html">Scan QR</a><a class="btn secondary" href="kartu-rekening-bank.html">Cetak Kartu</a><button class="danger" onclick="keluar()">Keluar</button></div>
+ <div class="actions no-print"><a class="btn secondary" href="dashboard-admin.html">Kembali ke Dashboard Admin</a><a class="btn secondary" href="manajemen-jenis-tabungan.html">Pengaturan Produk</a><a class="btn secondary" href="scan-qr-bank.html">Scan QR</a><a class="btn secondary" href="kartu-rekening-bank.html">Cetak Kartu</a><a class="btn" href="#transferAdmin">Menu Transfer Admin</a><button class="danger" onclick="keluar()">Keluar</button></div>
 </section>
 
 <section class="card">
@@ -177,7 +177,7 @@ async function muatSemua(){
  el("kpiRekening").textContent=accounts.filter(a=>a.status==="aktif").length;
  el("kpiSaldo").textContent=fmt(total);
  el("kpiBersaldo").textContent=accounts.filter(a=>(bm.get(String(a.id))||0)>0).length;
- renderProductCards();renderAccounts();
+ renderProductCards();renderAccounts();isiPilihanTransferAdmin();tampilInfoTransferAdmin();
  el("rekening").innerHTML='<option value="">Pilih rekening</option>'+accounts.filter(a=>a.status==="aktif").map(a=>{
   const p=pm.get(String(a.jenis_tabungan_id));return '<option value="'+a.id+'">'+esc((a.nomor_rekening||"-")+" | "+a.nama_pemilik+" | "+(p?.nama||""))+'</option>';
  }).join("");
@@ -247,6 +247,61 @@ async function buatLaporan(){
  el("totalSetoran").textContent=fmt(masuk);el("totalPenarikan").textContent=fmt(keluar);el("saldoBersih").textContent=fmt(masuk-keluar);el("jumlahTransaksi").textContent=list.length;
  msg.textContent="Laporan menampilkan "+list.length+" transaksi.";
 }
-async function keluar(){await db.auth.signOut();location.href="admin.html";}
+
+let adminPinExists=false;
+function namaRekeningAdmin(id){const a=accounts.find(x=>String(x.id)===String(id));return a?(a.nomor_rekening+" • "+a.nama_pemilik):"-";}
+function isiPilihanTransferAdmin(){
+ const opts=accounts.filter(a=>a.status==="aktif").map(a=>'<option value="'+a.id+'">'+esc((a.nomor_rekening||"-")+" | "+a.nama_pemilik)+'</option>').join("");
+ el("transferAsal").innerHTML='<option value="">Pilih rekening asal</option>'+opts;
+ el("transferTujuan").innerHTML='<option value="">Pilih rekening tujuan</option>'+opts;
+}
+function tampilInfoTransferAdmin(){
+ const bm=balanceMap(),a=accounts.find(x=>String(x.id)===el("transferAsal").value),t=accounts.find(x=>String(x.id)===el("transferTujuan").value);
+ el("infoAsal").textContent=a?"Pemilik: "+a.nama_pemilik+" • Saldo tersedia: "+fmt(bm.get(String(a.id))||0):"Pilih rekening asal.";
+ el("infoTujuan").textContent=t?"Pemilik rekening tujuan: "+t.nama_pemilik+" • "+t.nomor_rekening:"Pilih rekening tujuan.";
+}
+async function muatStatusPinAdmin(){
+ const {data,error}=await db.rpc("get_my_transfer_pin_status");
+ if(error){el("adminPinStatus").textContent="Status PIN tidak dapat diperiksa: "+error.message;return;}
+ adminPinExists=!!data;
+ el("adminPinStatus").textContent=adminPinExists?"PIN admin sudah aktif. Untuk mengganti PIN, masukkan PIN lama.":"PIN admin belum dibuat. Buat PIN 6 angka sebelum melakukan transfer.";
+ el("pinLamaAdminWrap").hidden=!adminPinExists;
+}
+el("formPinAdmin").addEventListener("submit",async e=>{
+ e.preventDefault();const baru=el("pinBaruAdmin").value,ulang=el("pinUlangAdmin").value;
+ if(!/^\d{6}$/.test(baru)){el("pinAdminMsg").textContent="PIN harus tepat 6 angka.";return;}
+ if(baru!==ulang){el("pinAdminMsg").textContent="Ulangan PIN tidak sama.";return;}
+ const {data,error}=await db.rpc("set_my_transfer_pin",{p_pin_baru:baru,p_pin_lama:adminPinExists?el("pinLamaAdmin").value:null});
+ if(error){el("pinAdminMsg").textContent="Gagal menyimpan PIN: "+error.message;return;}
+ el("pinAdminMsg").textContent="PIN admin berhasil disimpan. Simpan PIN secara rahasia.";el("pinAdminMsg").className="msg ok";
+ e.target.reset();await muatStatusPinAdmin();
+});
+el("transferAsal").addEventListener("change",tampilInfoTransferAdmin);
+el("transferTujuan").addEventListener("change",tampilInfoTransferAdmin);
+el("formTransferAdmin").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const asal=Number(el("transferAsal").value),tujuan=Number(el("transferTujuan").value),jumlah=Number(el("transferJumlah").value),pin=el("transferPinAdmin").value;
+ if(!asal||!tujuan){el("transferAdminMsg").textContent="Pilih rekening asal dan tujuan.";return;}
+ if(asal===tujuan){el("transferAdminMsg").textContent="Rekening asal dan tujuan tidak boleh sama.";return;}
+ if(!Number.isSafeInteger(jumlah)||jumlah<=0){el("transferAdminMsg").textContent="Nominal harus berupa Rupiah bulat lebih dari nol.";return;}
+ if(!/^\d{6}$/.test(pin)){el("transferAdminMsg").textContent="Masukkan PIN admin 6 angka.";return;}
+ const a=accounts.find(x=>x.id===asal),t=accounts.find(x=>x.id===tujuan);
+ if(!a||!t){el("transferAdminMsg").textContent="Data rekening tidak ditemukan. Perbarui data terlebih dahulu.";return;}
+ const konfirmasi=confirm("Pastikan data benar.\n\nDARI: "+a.nomor_rekening+" - "+a.nama_pemilik+"\nKE: "+t.nomor_rekening+" - "+t.nama_pemilik+"\nNOMINAL: "+fmt(jumlah)+"\n\nJalankan transfer ini?");
+ if(!konfirmasi)return;
+ const btn=el("btnTransferAdmin");btn.disabled=true;el("transferAdminMsg").textContent="Memproses transfer...";
+ const {data,error}=await db.rpc("transfer_bank_internal",{p_rekening_asal_id:asal,p_rekening_tujuan_id:tujuan,p_jumlah:jumlah,p_keterangan:el("transferKeterangan").value,p_pin:pin});
+ if(error){el("transferAdminMsg").textContent="Transfer gagal: "+error.message;btn.disabled=false;return;}
+ if(!data){el("transferAdminMsg").textContent="PIN salah. Periksa PIN dan coba kembali.";btn.disabled=false;return;}
+ el("transferAdminMsg").textContent="Transfer berhasil. Nomor referensi: "+data;el("transferAdminMsg").className="msg ok";
+ e.target.reset();await muatSemua();await muatRiwayatTransferAdmin();tampilInfoTransferAdmin();btn.disabled=false;
+});
+async function muatRiwayatTransferAdmin(){
+ const body=el("transferAdminRows");if(!body)return;
+ const {data,error}=await db.from("bank_transfer").select("id,rekening_asal_id,rekening_tujuan_id,jumlah,keterangan,dibuat_oleh,dibuat_pada").order("dibuat_pada",{ascending:false}).limit(50);
+ if(error){body.innerHTML='<tr><td colspan="7">Riwayat gagal dimuat: '+esc(error.message)+'</td></tr>';return;}
+ body.innerHTML=(data||[]).map(x=>'<tr><td>'+new Date(x.dibuat_pada).toLocaleString("id-ID")+'</td><td>'+esc(namaRekeningAdmin(x.rekening_asal_id))+'</td><td>'+esc(namaRekeningAdmin(x.rekening_tujuan_id))+'</td><td><strong>'+fmt(x.jumlah)+'</strong></td><td>'+esc(x.dibuat_oleh||"-")+'</td><td>'+esc(x.keterangan||"-")+'</td><td>'+esc(x.id)+'</td></tr>').join("")||'<tr><td colspan="7">Belum ada riwayat transfer.</td></tr>';
+}
+\nasync function keluar(){await db.auth.signOut();location.href="admin.html";}
 init();
 </script></body></html>
