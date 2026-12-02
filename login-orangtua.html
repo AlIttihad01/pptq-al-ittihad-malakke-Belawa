@@ -65,7 +65,7 @@ document.getElementById("formLogin").addEventListener("submit",async function(e)
   }
   if(!data||!data.session){pesan(pesanLogin,"Login belum menghasilkan sesi. Silakan coba kembali.","gagal");return;}
   const next=new URLSearchParams(window.location.search).get("next");
-  window.location.href=next==="bank-santri.html"?"bank-santri.html":"dashboard-orangtua.html";
+  window.location.href=next==="bank-santri.html"?"bank-santri.html":(next==="qris-topup.html"?"qris-topup.html":"dashboard-orangtua.html");
  }catch(err){
   console.error("Gangguan login:",err);
   pesan(pesanLogin,"Tidak dapat menghubungi server. Periksa koneksi internet, lalu coba kembali.","gagal");
