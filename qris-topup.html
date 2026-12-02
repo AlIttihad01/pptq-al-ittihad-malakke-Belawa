@@ -12,18 +12,21 @@
 <label>Nominal pembayaran (Rp)</label><input id="jumlah" type="number" min="1000" step="1000" placeholder="Contoh: 100000">
 </section>
 <section class="card"><h3>Scan QRIS BANK MINI</h3><p class="muted">Nama merchant: BANK MINI MSA AL-ITTIHAD<br>NMID: ID1026527363562</p>
-<img class="qr" src="qris-bank-mini.jpg" alt="QRIS BANK MINI MSA AL-ITTIHAD" onerror="this.style.display='none';document.getElementById('qrMissing').style.display='block'">
-<div id="qrMissing" class="notice" style="display:none">File gambar QRIS belum dipasang pada website. Admin/pengelola perlu mengunggah gambar QRIS resmi dengan nama <b>qris-bank-mini.jpg</b> ke folder utama website.</div>
+<div id="qrisCode" style="display:flex;justify-content:center;padding:14px;background:#fff"></div>
+<p class="muted" style="text-align:center">QRIS resmi BANK MINI MSA AL-ITTIHAD • NMID ID1026527363562</p>
 <p class="muted">Pastikan nama merchant pada aplikasi pembayaran sesuai sebelum melanjutkan.</p>
 <label>Unggah bukti pembayaran</label><input id="bukti" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
 <div class="row" style="margin-top:16px"><button id="kirim">Kirim untuk Verifikasi Admin</button><a class="btn gold" href="bank-mini.html">Kembali</a></div><div id="status" role="status"></div>
 </section>
 <section class="card"><h3>Riwayat Pengajuan Top Up</h3><div id="riwayat" class="muted">Memuat...</div></section>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
 const $=id=>document.getElementById(id),rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 let user=null;
+const qrisPayload="00020101021126570011ID.DANA.WWW011893600915302785741402090278574140303UMI51440014ID.CO.QRIS.WWW0215ID10265273635620303UMI5204899953033605802ID5925BANK MINI MSA AL-ITTIHAD,6009Kab. Wajo6105909536304C9D8";
+new QRCode($("qrisCode"),{text:qrisPayload,width:320,height:320,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
 async function init(){
  const {data:{session}}=await db.auth.getSession();if(!session){location.href='login-bank-mini.html?next=qris-topup.html';return;}user=session.user;
  const {data:accounts,error}=await db.from('bank_rekening').select('id,nomor_rekening,nama_pemilik,kelompok,bank_jenis_tabungan(nama,kode)').eq('status','aktif').order('id');
