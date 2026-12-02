@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top Up QRIS | BANK MINI MSA AL-ITTIHAD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#20352a;font:15px Arial,sans-serif}header{background:#075333;color:white;padding:22px;text-align:center}main{max-width:760px;margin:24px auto;padding:0 14px}.card{background:white;border:1px solid #dfe9e2;border-radius:14px;padding:20px;margin:14px 0}h2,h3{color:#075333}label{display:block;font-weight:bold;margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:8px;font-size:15px}button,.btn{background:#08734b;color:white;border:0;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}.gold{background:#e8c76c;color:#173d2b}.muted{color:#68786e;font-size:13px}.notice{background:#fff7df;padding:12px;border-radius:8px;color:#71571b}.qr{display:block;max-width:340px;width:100%;height:auto;margin:12px auto;border:1px solid #eee}.row{display:flex;gap:10px;flex-wrap:wrap}#status{margin-top:12px;color:#075333;white-space:pre-wrap}
+</style></head><body>
+<header><h1 style="margin:0;color:white">BANK MINI MSA AL-ITTIHAD</h1><p style="margin:5px 0">Pengisian Saldo melalui QRIS</p></header>
+<main>
+<section class="card"><h2>Top Up Saldo Tabungan</h2><p>Pilih rekening tujuan, masukkan jumlah, lalu bayar menggunakan QRIS BANK MINI. Setelah pembayaran, kirim bukti agar Admin memeriksa dan menyetujui penambahan saldo.</p>
+<div class="notice"><b>Penting:</b> Saldo belum bertambah ketika formulir dikirim. Saldo hanya bertambah setelah pembayaran diperiksa dan disetujui Admin.</div>
+<label>Rekening tujuan</label><select id="rekening"><option value="">Memuat rekening...</option></select>
+<label>Nominal pembayaran (Rp)</label><input id="jumlah" type="number" min="1000" step="1000" placeholder="Contoh: 100000">
+</section>
+<section class="card"><h3>Scan QRIS BANK MINI</h3><p class="muted">Nama merchant: BANK MINI MSA AL-ITTIHAD<br>NMID: ID1026527363562</p>
+<img class="qr" src="qris-bank-mini.jpg" alt="QRIS BANK MINI MSA AL-ITTIHAD" onerror="this.style.display='none';document.getElementById('qrMissing').style.display='block'">
+<div id="qrMissing" class="notice" style="display:none">File gambar QRIS belum dipasang pada website. Admin/pengelola perlu mengunggah gambar QRIS resmi dengan nama <b>qris-bank-mini.jpg</b> ke folder utama website.</div>
+<p class="muted">Pastikan nama merchant pada aplikasi pembayaran sesuai sebelum melanjutkan.</p>
+<label>Unggah bukti pembayaran</label><input id="bukti" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+<div class="row" style="margin-top:16px"><button id="kirim">Kirim untuk Verifikasi Admin</button><a class="btn gold" href="bank-mini.html">Kembali</a></div><div id="status" role="status"></div>
+</section>
+<section class="card"><h3>Riwayat Pengajuan Top Up</h3><div id="riwayat" class="muted">Memuat...</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const $=id=>document.getElementById(id),rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+let user=null;
+async function init(){
+ const {data:{session}}=await db.auth.getSession();if(!session){location.href='login-bank-mini.html?next=qris-topup.html';return;}user=session.user;
+ const {data:accounts,error}=await db.from('bank_rekening').select('id,nomor_rekening,nama_pemilik,kelompok,bank_jenis_tabungan(nama,kode)').eq('status','aktif').order('id');
+ if(error){$('status').textContent='Gagal memuat rekening: '+error.message;return;}
+ const sel=$('rekening');sel.replaceChildren(new Option('Pilih rekening tabungan',''));
+ (accounts||[]).forEach(a=>{const product=a.bank_jenis_tabungan?.nama||'Produk tabungan';sel.add(new Option((a.nomor_rekening||'Tanpa nomor')+' • '+a.nama_pemilik+' • '+product,a.id));});
+ await loadHistory();
+}
+async function loadHistory(){
+ const {data,error}=await db.from('bank_qris_topup_requests').select('id,jumlah,status,catatan_admin,dibuat_pada').order('dibuat_pada',{ascending:false}).limit(15);
+ if(error){$('riwayat').textContent='Riwayat belum dapat dimuat.';return;}
+ if(!data?.length){$('riwayat').textContent='Belum ada pengajuan top up.';return;}
+ $('riwayat').replaceChildren(...data.map(x=>{const d=document.createElement('div');d.style.cssText='padding:10px 0;border-bottom:1px solid #e5ece7';d.textContent=new Date(x.dibuat_pada).toLocaleString('id-ID')+' • '+rupiah(x.jumlah)+' • '+x.status+(x.catatan_admin?' • Catatan: '+x.catatan_admin:'');return d;}));
+}
+$('kirim').onclick=async()=>{
+ const rekeningId=$('rekening').value,amount=Number($('jumlah').value),file=$('bukti').files[0];
+ if(!rekeningId||!Number.isSafeInteger(amount)||amount<1000||!file){$('status').textContent='Pilih rekening, masukkan nominal minimal Rp1.000, dan unggah bukti pembayaran.';return;}
+ if(file.size>5*1024*1024){$('status').textContent='Ukuran bukti maksimal 5 MB.';return;}
+ $('kirim').disabled=true;$('status').textContent='Mengunggah bukti dan mengirim pengajuan...';
+ const ext=(file.name.split('.').pop()||'jpg').toLowerCase(),path=user.id+'/'+crypto.randomUUID()+'.'+ext;
+ const up=await db.storage.from('bank-qris-bukti').upload(path,file,{contentType:file.type,upsert:false});
+ if(up.error){$('status').textContent='Gagal mengunggah bukti: '+up.error.message;$('kirim').disabled=false;return;}
+ const ins=await db.from('bank_qris_topup_requests').insert({rekening_id:Number(rekeningId),pemohon_user_id:user.id,jumlah:amount,bukti_path:path}).select('id').single();
+ if(ins.error){$('status').textContent='Bukti sudah terunggah, tetapi pengajuan gagal disimpan. Hubungi Admin dan sampaikan nama file: '+path+' ('+ins.error.message+')';$('kirim').disabled=false;return;}
+ $('status').textContent='Pengajuan berhasil dikirim. Nomor pengajuan: '+ins.data.id+'. Saldo belum bertambah sampai Admin menyetujui.';
+ $('jumlah').value='';$('bukti').value='';await loadHistory();$('kirim').disabled=false;
+};
+init();
+</script></body></html>
