@@ -9,7 +9,7 @@ input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-si
 button{width:100%;margin-top:22px;padding:13px;background:#08734b;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6}#pesan{line-height:1.5}a{color:#08734b}
 </style></head><body><main class="card">
-<h2>BANK MINI MSA AL-ITTIHAD</h2><p style="text-align:center">Login Pemohon Pembiayaan</p>
+<h2>BANK MINI MSA AL-ITTIHAD</h2><p style="text-align:center">Login Nasabah BANK MINI</p>
 <form id="formLogin">
 <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Kata sandi</label><input id="password" type="password" autocomplete="current-password" required>
@@ -26,6 +26,6 @@ document.getElementById("formLogin").addEventListener("submit",async e=>{
  tombol.disabled=true;tombol.textContent="MEMERIKSA AKUN...";pesan.textContent="";
  const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});
  if(error){pesan.textContent="Login gagal. Periksa email, kata sandi, atau konfirmasi email Anda.";tombol.disabled=false;tombol.textContent="MASUK";return;}
- window.location.href="pengajuan-pembiayaan.html";
+ const params=new URLSearchParams(window.location.search);\n const tujuan=params.get("next");\n const halamanDiizinkan=["qris-topup.html","pengajuan-pembiayaan.html"];\n window.location.href=halamanDiizinkan.includes(tujuan)?tujuan:"qris-topup.html";
 });
 </script></body></html>
