@@ -1,0 +1,27 @@
+{
+  "id": "/bank-mini.html",
+  "name": "BANK MINI MSA AL-ITTIHAD",
+  "short_name": "BANK MINI MSA",
+  "description": "Aplikasi layanan Bank Mini MSA Al-Ittihad.",
+  "lang": "id-ID",
+  "start_url": "/pptq-al-ittihad-malakke-Belawa/bank-mini.html",
+  "scope": "/pptq-al-ittihad-malakke-Belawa/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f8f4",
+  "theme_color": "#075333",
+  "icons": [
+    {
+      "src": "/pptq-al-ittihad-malakke-Belawa/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pptq-al-ittihad-malakke-Belawa/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
