@@ -38,7 +38,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
   <div><h1>Dashboard Nasabah</h1><div class="welcome" id="salam">Assalamu'alaikum, selamat datang.</div></div>
   <button class="light" id="keluar">Keluar</button>
  </div>
- <section class="grid">
+ <section class="card" style="margin-bottom:14px"><h2>PIN Transaksi</h2><p class="muted" id="pinStatus">Periksa status PIN Anda.</p><form id="formPin"><div class="formrow" id="oldPinRow" hidden><label>PIN lama (6 angka)</label><input id="oldPin" type="password" inputmode="numeric" maxlength="6"></div><div class="formrow"><label>PIN baru (6 angka)</label><input id="newPin" type="password" inputmode="numeric" maxlength="6" required></div><div class="formrow"><label>Ulangi PIN baru</label><input id="repeatPin" type="password" inputmode="numeric" maxlength="6" required></div><button type="submit" id="savePin">SIMPAN PIN</button></form><p id="pinMessage" class="muted"></p></section>
+<section class="grid">
   <div class="card balance"><small>Total saldo seluruh rekening yang dapat Anda akses</small><strong id="totalSaldo">Memuat...</strong><p id="jumlahRekening">Mengambil data rekening</p></div>
   <div class="card" id="transfer"><h2>Transfer Antar Nasabah</h2>
    <p class="muted">Kirim dana ke rekening aktif nasabah lain. Transfer langsung diproses tanpa persetujuan Admin.</p>
@@ -46,6 +47,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
     <div class="formrow"><label for="rekeningAsal">Dari rekening</label><select id="rekeningAsal" required><option value="">Pilih rekening sumber</option></select></div>
     <div class="formrow"><label for="nomorTujuan">Nomor rekening tujuan</label><div style="display:flex;gap:7px"><input id="nomorTujuan" inputmode="numeric" autocomplete="off" placeholder="Masukkan nomor rekening" required><button type="button" id="cekPenerima" class="light">Cek</button></div><div id="dataPenerima" class="recipient" hidden></div></div>
     <div class="formrow"><label for="jumlahTransfer">Nominal transfer (Rp)</label><input id="jumlahTransfer" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 10000" required></div>
+    <div class="formrow"><label for="pinTransfer">PIN Transaksi (6 angka)</label><input id="pinTransfer" type="password" inputmode="numeric" maxlength="6" required></div>
     <div class="formrow"><label for="keteranganTransfer">Keterangan (opsional)</label><input id="keteranganTransfer" maxlength="120" placeholder="Contoh: Kiriman tabungan"></div>
     <button type="submit" id="kirimTransfer" style="width:100%;margin-top:8px">LANJUTKAN TRANSFER</button>
    </form><div id="transferMsg" role="status" aria-live="polite"></div>
@@ -115,6 +117,8 @@ async function init(){
  }
 }
 
+$("formPin").addEventListener("submit",async e=>{e.preventDefault();const a=$("newPin").value,b=$("repeatPin").value,old=$("oldPin").value;if(!/^[0-9]{6}$/.test(a)||a!==b){$("pinMessage").textContent="PIN harus 6 angka dan kedua isian harus sama.";return;}const btn=$("savePin");btn.disabled=true;try{const {error}=await db.rpc("set_my_transfer_pin",{p_pin_baru:a,p_pin_lama:old||null});if(error)throw error;$("formPin").reset();$("pinMessage").textContent="PIN berhasil disimpan.";await pinStatus();}catch(e){$("pinMessage").textContent=e.message||"Gagal menyimpan PIN.";}finally{btn.disabled=false;}});
+async function pinStatus(){const {data,error}=await db.rpc("get_my_transfer_pin_status");if(error){$("pinStatus").textContent="Status PIN belum dapat diperiksa.";return;}$("pinStatus").textContent=data?"PIN sudah aktif. Masukkan PIN lama untuk mengganti.":"Belum ada PIN. Silakan buat PIN baru.";$("oldPinRow").hidden=!data;$("oldPin").required=!!data;$("savePin").textContent=data?"GANTI PIN":"BUAT PIN";}
 $("cekPenerima").addEventListener("click",async()=>{
  const nomor=$("nomorTujuan").value.trim();const box=$("dataPenerima");recipientCache=null;box.hidden=true;box.textContent="";
  if(!nomor){$("transferMsg").textContent="Masukkan nomor rekening tujuan terlebih dahulu.";return;}
@@ -134,7 +138,7 @@ $("nomorTujuan").addEventListener("input",()=>{recipientCache=null;$("dataPeneri
 $("rekeningAsal").addEventListener("change",()=>{recipientCache=null;$("dataPenerima").hidden=true;});
 $("formTransfer").addEventListener("submit",async e=>{
  e.preventDefault();
- const asal=Number($("rekeningAsal").value), tujuan=recipientCache?.rekening_id, jumlah=Number($("jumlahTransfer").value), ket=$("keteranganTransfer").value.trim();
+ const asal=Number($("rekeningAsal").value), tujuan=recipientCache?.rekening_id, jumlah=Number($("jumlahTransfer").value), ket=$("keteranganTransfer").value.trim(), pin=$("pinTransfer").value;
  const msg=$("transferMsg"),btn=$("kirimTransfer");
  if(!asal){msg.textContent="Pilih rekening sumber.";return;}
  if(!recipientCache){msg.textContent="Periksa nomor rekening tujuan terlebih dahulu dengan tombol Cek.";return;}
@@ -144,8 +148,9 @@ $("formTransfer").addEventListener("submit",async e=>{
  if(!window.confirm(confirmText))return;
  btn.disabled=true;btn.textContent="MEMPROSES...";msg.textContent="Sedang memproses transfer...";
  try{
-  const {data,error}=await db.rpc("transfer_bank_internal",{p_rekening_asal_id:asal,p_rekening_tujuan_id:tujuan,p_jumlah:jumlah,p_keterangan:ket||null});
+  const {data,error}=await db.rpc("transfer_bank_internal",{p_rekening_asal_id:asal,p_rekening_tujuan_id:tujuan,p_jumlah:jumlah,p_keterangan:ket||null,p_pin:pin});
   if(error)throw error;
+  if(!data){msg.textContent="PIN salah. Coba kembali.";return;}
   msg.textContent="Transfer berhasil. Nomor referensi: "+data+". Saldo dan riwayat akan diperbarui.";
   $("formTransfer").reset();recipientCache=null;$("dataPenerima").hidden=true;
   await init();
@@ -155,6 +160,7 @@ $("formTransfer").addEventListener("submit",async e=>{
 });
 
 $("keluar").addEventListener("click",async()=>{await db.auth.signOut();location.replace("login-nasabah.html");});
+pinStatus();
 init().catch(err=>{console.error(err);$("status").textContent="Terjadi kendala saat memuat dashboard.";});
 </script>
 </body></html>
