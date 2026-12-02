@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075333">
+<title>Dashboard Nasabah | BANK MINI MSA AL-ITTIHAD</title>
+<style>
+:root{--green:#075333;--green2:#08734b;--ink:#183329;--muted:#718078;--line:#e2eae4;--bg:#f3f7f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:linear-gradient(120deg,#06452d,#08734b);color:white;padding:23px max(18px,calc((100% - 1120px)/2))}
+.brand{font-size:18px;font-weight:800;letter-spacing:.3px}.brand small{display:block;font-weight:400;color:#d3e7da;margin-top:5px}
+main{max-width:1120px;margin:22px auto;padding:0 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0;color:#123e2b}.welcome{color:var(--muted);margin-top:6px}
+button,.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--green2);color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.light,.btn.light{background:#e5eee8;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 16px #173b2408;min-width:0}
+.balance{background:linear-gradient(135deg,#075333,#0b7650);color:white;border:0}.balance small{color:#d8eee1}.balance strong{display:block;font-size:27px;margin:12px 0 5px;overflow-wrap:anywhere}.balance p{margin:0;color:#d8eee1;font-size:13px}
+.card h2{font-size:17px;color:#174a34;margin:0 0 13px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.account{border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0}
+.account strong{display:block;color:#174a34;font-size:16px}.account small{color:var(--muted)}
+.pill{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;background:#e8f5ed;color:#17623f;font-weight:700}
+.pill.off{background:#fff1df;color:#8a5b12}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f6faf7;color:#587064}
+.notice{background:#fff8e7;border:1px solid #f0dfb4;color:#71561d;border-radius:11px;padding:14px;line-height:1.55;font-size:13px}
+#status{font-size:13px;color:#d9eee1;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{margin-top:16px}.grid{grid-template-columns:1fr}h1{font-size:21px}.balance strong{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="brand">BANK MINI MSA AL-ITTIHAD<small>PPTQ Al-Ittihad Malakke Belawa</small><div id="status">Memeriksa sesi nasabah...</div></div></header>
+<main>
+ <div class="top">
+  <div><h1>Dashboard Nasabah</h1><div class="welcome" id="salam">Assalamu'alaikum, selamat datang.</div></div>
+  <button class="light" id="keluar">Keluar</button>
+ </div>
+ <section class="grid">
+  <div class="card balance"><small>Total saldo seluruh rekening yang dapat Anda akses</small><strong id="totalSaldo">Memuat...</strong><p id="jumlahRekening">Mengambil data rekening</p></div>
+  <div class="card"><h2>Transfer Antar Nasabah</h2><p class="muted">Kirim dana ke rekening nasabah BANK MINI MSA AL-ITTIHAD. Transfer dirancang berlangsung otomatis tanpa persetujuan admin.</p><span class="pill off">Pengaktifan keamanan</span><p class="muted">Menu transfer sedang disiapkan bersama verifikasi keamanan/PIN sebelum transaksi uang dapat dilakukan.</p></div>
+  <div class="card"><h2>Akses Cepat</h2><p class="muted">Periksa rekening, saldo, dan catatan transaksi tabungan Anda.</p><div class="actions"><a class="btn" href="#rekening">Rekening Saya</a><a class="btn light" href="#riwayat">Riwayat</a></div></div>
+ </section>
+ <section class="grid" style="margin-top:14px">
+  <div class="card" style="grid-column:span 2"><h2>Rekening Saya</h2><div id="daftarRekening"><p class="muted">Memuat rekening...</p></div></div>
+  <div class="card"><h2>Profil Nasabah</h2><p id="namaProfil">Memuat profil...</p><p class="muted" id="peranProfil"></p><p class="muted">Jika nama atau rekening belum sesuai, silakan hubungi pengelola BANK MINI.</p></div>
+ </section>
+ <section class="card" id="riwayat" style="margin-top:14px"><h2>Riwayat Transaksi Terbaru</h2><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Rekening</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="barisRiwayat"><tr><td colspan="5">Memuat transaksi...</td></tr></tbody></table></div></section>
+ <section class="card" style="margin-top:14px"><h2>Informasi Layanan</h2><div class="notice">Saldo dan riwayat ditampilkan berdasarkan rekening yang diizinkan untuk diakses oleh akun Anda. Transfer belum dapat digunakan sampai verifikasi keamanan dan akses rekening penerima selesai diuji. Jangan pernah membagikan kata sandi atau kode keamanan kepada siapa pun.</div></section>
+</main>
+<footer>BANK MINI MSA AL-ITTIHAD · Layanan Nasabah</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const $=id=>document.getElementById(id);
+const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function barisKosong(teks){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent=teks;$("barisRiwayat").replaceChildren(tr);tr.append(td);}
+async function init(){
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError||!sessionData.session){location.replace("login-nasabah.html");return;}
+ const user=sessionData.session.user;
+ $("status").textContent="Login berhasil";
+ let profile=null;
+ const {data:p}=await db.from("profil_pengguna").select("nama,peran").eq("id",user.id).maybeSingle();
+ profile=p;
+ if(!profile){const {data:p2}=await db.from("profiles").select("nama_lengkap,role").eq("id",user.id).maybeSingle();if(p2)profile={nama:p2.nama_lengkap,peran:p2.role};}
+ $("salam").textContent="Assalamu'alaikum, "+(profile?.nama||user.email||"Nasabah")+".";
+ $("namaProfil").textContent=profile?.nama||user.email||"Nasabah";
+ $("peranProfil").textContent="Jenis akun: "+(profile?.peran||"Nasabah");
+ const {data:accounts,error:accountError}=await db.from("bank_rekening").select("id,nomor_rekening,nama_pemilik,status,kelompok,santri_id,jenis_tabungan_id").order("id",{ascending:true});
+ if(accountError){$("daftarRekening").textContent="Rekening belum dapat dimuat. Silakan hubungi pengelola.";console.error(accountError);$("totalSaldo").textContent="—";$("jumlahRekening").textContent="Gagal membaca rekening";barisKosong("Riwayat belum dapat dimuat.");return;}
+ const acc=accounts||[];
+ if(!acc.length){$("daftarRekening").innerHTML='<p class="muted">Belum ada rekening yang terhubung dengan akun ini. Hubungi pengelola BANK MINI untuk menghubungkan rekening.</p>';$("totalSaldo").textContent=rupiah(0);$("jumlahRekening").textContent="0 rekening";barisKosong("Belum ada rekening yang dapat ditampilkan.");return;}
+ const ids=acc.map(a=>a.id);
+ const {data:transactions,error:txError}=await db.from("bank_transaksi").select("id,rekening_id,jenis,jumlah,keterangan,tanggal").in("rekening_id",ids).order("tanggal",{ascending:false}).limit(100);
+ if(txError){console.error(txError);$("daftarRekening").textContent="Rekening ditemukan, tetapi riwayat saldo belum dapat dibaca. Hubungi pengelola.";$("totalSaldo").textContent="—";barisKosong("Riwayat belum dapat dimuat.");return;}
+ const tx=transactions||[];
+ let total=0;
+ $("daftarRekening").replaceChildren();
+ for(const a of acc){
+  const rows=tx.filter(t=>t.rekening_id===a.id);
+  const saldo=rows.reduce((s,t)=>s+(String(t.jenis).toLowerCase()==="setoran"?Number(t.jumlah):-Number(t.jumlah)),0);
+  total+=saldo;
+  const card=document.createElement("div");card.className="account";
+  const title=document.createElement("strong");title.textContent=a.nama_pemilik||"Rekening Nasabah";
+  const line=document.createElement("small");line.textContent="No. Rekening: "+(a.nomor_rekening||"-")+" · "+(a.kelompok||"Tabungan");
+  const money=document.createElement("div");money.style.cssText="font-size:20px;font-weight:800;color:#08734b;margin:8px 0";money.textContent=rupiah(saldo);
+  const state=document.createElement("span");state.className="pill "+(String(a.status).toLowerCase()==="aktif"?"":"off");state.textContent=a.status||"Status tidak diketahui";
+  card.append(title,line,money,state);$("daftarRekening").append(card);
+ }
+ $("totalSaldo").textContent=rupiah(total);$("jumlahRekening").textContent=acc.length+" rekening terhubung";
+ if(!tx.length){barisKosong("Belum ada transaksi.");return;}
+ const body=$("barisRiwayat");body.replaceChildren();
+ for(const t of tx){
+  const a=acc.find(x=>x.id===t.rekening_id);const tr=document.createElement("tr");
+  const vals=[new Date(t.tanggal).toLocaleString("id-ID"),a?.nomor_rekening||"-",String(t.jenis||"-").toUpperCase(),rupiah(t.jumlah),t.keterangan||"-"];
+  for(const v of vals){const td=document.createElement("td");td.textContent=v;tr.append(td);}body.append(tr);
+ }
+}
+$("keluar").addEventListener("click",async()=>{await db.auth.signOut();location.replace("login-nasabah.html");});
+init().catch(err=>{console.error(err);$("status").textContent="Terjadi kendala saat memuat dashboard.";});
+</script>
+</body></html>
