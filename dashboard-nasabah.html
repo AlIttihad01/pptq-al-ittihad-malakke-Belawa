@@ -24,7 +24,7 @@ button.light,.btn.light{background:#e5eee8;color:var(--green)}
 .pill{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;background:#e8f5ed;color:#17623f;font-weight:700}
 .pill.off{background:#fff1df;color:#8a5b12}
 .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f6faf7;color:#587064}
-.notice{background:#fff8e7;border:1px solid #f0dfb4;color:#71561d;border-radius:11px;padding:14px;line-height:1.55;font-size:13px}
+.notice{background:#fff8e7;border:1px solid #f0dfb4;color:#71561d;border-radius:11px;padding:14px;line-height:1.55;font-size:13px}.formrow{margin:10px 0}.formrow label{display:block;font-weight:700;font-size:13px;margin-bottom:6px;color:#315545}.formrow input,.formrow select{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:9px;background:#fff;font-size:15px;color:#183329}.recipient{background:#edf7f0;border:1px solid #cfe5d5;padding:10px;border-radius:9px;font-size:13px;margin-top:8px}#transferMsg{font-size:13px;line-height:1.5;margin-top:10px;white-space:pre-line}
 #status{font-size:13px;color:#d9eee1;margin-top:8px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -40,7 +40,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
  </div>
  <section class="grid">
   <div class="card balance"><small>Total saldo seluruh rekening yang dapat Anda akses</small><strong id="totalSaldo">Memuat...</strong><p id="jumlahRekening">Mengambil data rekening</p></div>
-  <div class="card"><h2>Transfer Antar Nasabah</h2><p class="muted">Kirim dana ke rekening nasabah BANK MINI MSA AL-ITTIHAD. Transfer dirancang berlangsung otomatis tanpa persetujuan admin.</p><span class="pill off">Pengaktifan keamanan</span><p class="muted">Menu transfer sedang disiapkan bersama verifikasi keamanan/PIN sebelum transaksi uang dapat dilakukan.</p></div>
+  <div class="card" id="transfer"><h2>Transfer Antar Nasabah</h2>
+   <p class="muted">Kirim dana ke rekening aktif nasabah lain. Transfer langsung diproses tanpa persetujuan Admin.</p>
+   <form id="formTransfer">
+    <div class="formrow"><label for="rekeningAsal">Dari rekening</label><select id="rekeningAsal" required><option value="">Pilih rekening sumber</option></select></div>
+    <div class="formrow"><label for="nomorTujuan">Nomor rekening tujuan</label><div style="display:flex;gap:7px"><input id="nomorTujuan" inputmode="numeric" autocomplete="off" placeholder="Masukkan nomor rekening" required><button type="button" id="cekPenerima" class="light">Cek</button></div><div id="dataPenerima" class="recipient" hidden></div></div>
+    <div class="formrow"><label for="jumlahTransfer">Nominal transfer (Rp)</label><input id="jumlahTransfer" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 10000" required></div>
+    <div class="formrow"><label for="keteranganTransfer">Keterangan (opsional)</label><input id="keteranganTransfer" maxlength="120" placeholder="Contoh: Kiriman tabungan"></div>
+    <button type="submit" id="kirimTransfer" style="width:100%;margin-top:8px">LANJUTKAN TRANSFER</button>
+   </form><div id="transferMsg" role="status" aria-live="polite"></div>
+  </div>
   <div class="card"><h2>Akses Cepat</h2><p class="muted">Periksa rekening, saldo, dan catatan transaksi tabungan Anda.</p><div class="actions"><a class="btn" href="#rekening">Rekening Saya</a><a class="btn light" href="#riwayat">Riwayat</a></div></div>
  </section>
  <section class="grid" style="margin-top:14px">
@@ -55,6 +64,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 <script>
 const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
 const $=id=>document.getElementById(id);
+let accountCache=[];let recipientCache=null;
 const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function barisKosong(teks){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent=teks;$("barisRiwayat").replaceChildren(tr);tr.append(td);}
@@ -73,6 +83,10 @@ async function init(){
  const {data:accounts,error:accountError}=await db.from("bank_rekening").select("id,nomor_rekening,nama_pemilik,status,kelompok,santri_id,jenis_tabungan_id").order("id",{ascending:true});
  if(accountError){$("daftarRekening").textContent="Rekening belum dapat dimuat. Silakan hubungi pengelola.";console.error(accountError);$("totalSaldo").textContent="—";$("jumlahRekening").textContent="Gagal membaca rekening";barisKosong("Riwayat belum dapat dimuat.");return;}
  const acc=accounts||[];
+ accountCache=acc;
+ const sourceSelect=$("rekeningAsal");
+ sourceSelect.innerHTML="<option value=\"\">Pilih rekening sumber</option>";
+ acc.filter(a=>String(a.status).toLowerCase()==="aktif").forEach(a=>{const opt=document.createElement("option");opt.value=a.id;opt.textContent=(a.nomor_rekening||("Rekening #"+a.id))+" — "+(a.nama_pemilik||"Nasabah");sourceSelect.append(opt);});
  if(!acc.length){$("daftarRekening").innerHTML='<p class="muted">Belum ada rekening yang terhubung dengan akun ini. Hubungi pengelola BANK MINI untuk menghubungkan rekening.</p>';$("totalSaldo").textContent=rupiah(0);$("jumlahRekening").textContent="0 rekening";barisKosong("Belum ada rekening yang dapat ditampilkan.");return;}
  const ids=acc.map(a=>a.id);
  const {data:transactions,error:txError}=await db.from("bank_transaksi").select("id,rekening_id,jenis,jumlah,keterangan,tanggal").in("rekening_id",ids).order("tanggal",{ascending:false}).limit(100);
@@ -100,6 +114,46 @@ async function init(){
   for(const v of vals){const td=document.createElement("td");td.textContent=v;tr.append(td);}body.append(tr);
  }
 }
+
+$("cekPenerima").addEventListener("click",async()=>{
+ const nomor=$("nomorTujuan").value.trim();const box=$("dataPenerima");recipientCache=null;box.hidden=true;box.textContent="";
+ if(!nomor){$("transferMsg").textContent="Masukkan nomor rekening tujuan terlebih dahulu.";return;}
+ $("cekPenerima").disabled=true;$("cekPenerima").textContent="Mengecek...";
+ try{
+  const {data,error}=await db.rpc("lookup_bank_transfer_recipient",{p_nomor_rekening:nomor});
+  if(error)throw error;
+  const r=Array.isArray(data)?data[0]:data;
+  if(!r){$("transferMsg").textContent="Rekening tujuan tidak ditemukan atau tidak aktif. Periksa kembali nomor rekening.";return;}
+  if(String(r.rekening_id)===$("rekeningAsal").value){$("transferMsg").textContent="Rekening tujuan tidak boleh sama dengan rekening sumber.";return;}
+  recipientCache=r;box.hidden=false;box.textContent="Penerima: "+r.nama_pemilik+" · No. Rekening: "+r.nomor_rekening;
+  $("transferMsg").textContent="Pastikan nama penerima sudah benar.";
+ }catch(e){console.error(e);$("transferMsg").textContent="Tidak dapat memeriksa rekening tujuan. "+(e.message||"Coba kembali.");}
+ finally{$("cekPenerima").disabled=false;$("cekPenerima").textContent="Cek";}
+});
+$("nomorTujuan").addEventListener("input",()=>{recipientCache=null;$("dataPenerima").hidden=true;});
+$("rekeningAsal").addEventListener("change",()=>{recipientCache=null;$("dataPenerima").hidden=true;});
+$("formTransfer").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const asal=Number($("rekeningAsal").value), tujuan=recipientCache?.rekening_id, jumlah=Number($("jumlahTransfer").value), ket=$("keteranganTransfer").value.trim();
+ const msg=$("transferMsg"),btn=$("kirimTransfer");
+ if(!asal){msg.textContent="Pilih rekening sumber.";return;}
+ if(!recipientCache){msg.textContent="Periksa nomor rekening tujuan terlebih dahulu dengan tombol Cek.";return;}
+ if(String(asal)===String(tujuan)){msg.textContent="Rekening sumber dan tujuan tidak boleh sama.";return;}
+ if(!Number.isSafeInteger(jumlah)||jumlah<=0){msg.textContent="Nominal harus berupa angka Rupiah bulat lebih besar dari nol.";return;}
+ const confirmText="Konfirmasi transfer?\n\nPenerima: "+recipientCache.nama_pemilik+"\nRekening: "+recipientCache.nomor_rekening+"\nJumlah: "+rupiah(jumlah)+"\n\nTransfer akan langsung diproses tanpa persetujuan Admin.";
+ if(!window.confirm(confirmText))return;
+ btn.disabled=true;btn.textContent="MEMPROSES...";msg.textContent="Sedang memproses transfer...";
+ try{
+  const {data,error}=await db.rpc("transfer_bank_internal",{p_rekening_asal_id:asal,p_rekening_tujuan_id:tujuan,p_jumlah:jumlah,p_keterangan:ket||null});
+  if(error)throw error;
+  msg.textContent="Transfer berhasil. Nomor referensi: "+data+". Saldo dan riwayat akan diperbarui.";
+  $("formTransfer").reset();recipientCache=null;$("dataPenerima").hidden=true;
+  await init();
+  $("transferMsg").textContent="Transfer berhasil. Nomor referensi: "+data+".";
+ }catch(err){console.error(err);msg.textContent="Transfer belum berhasil: "+(err.message||"Terjadi kesalahan. Periksa saldo dan rekening.");}
+ finally{btn.disabled=false;btn.textContent="LANJUTKAN TRANSFER";}
+});
+
 $("keluar").addEventListener("click",async()=>{await db.auth.signOut();location.replace("login-nasabah.html");});
 init().catch(err=>{console.error(err);$("status").textContent="Terjadi kendala saat memuat dashboard.";});
 </script>
