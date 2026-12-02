@@ -6,7 +6,6 @@
 <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f8f4;color:#24352c;line-height:1.7}
 header{background:#075333;color:white;text-align:center;padding:28px 15px}main{max-width:850px;margin:30px auto;padding:0 15px}
@@ -18,18 +17,23 @@ h2,h3{color:#075333}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20p
 <header><h1 style="color:white;margin:0">BANK MINI MSA AL-ITTIHAD</h1><p style="margin:6px 0 0">PPTQ Al-Ittihad Malakke Belawa</p></header>
 <main>
 <div class="card">
+<h2>Dashboard Nasabah</h2>
+<p>Nasabah dapat login untuk melihat saldo, rekening tabungan, dan riwayat transaksi. Fitur transfer antar nasabah akan tersedia di dashboard setelah pengamanan transaksi diselesaikan.</p>
+<div class="actions"><a class="btn" href="login-nasabah.html">Login Nasabah</a><a class="btn alt" href="dashboard-nasabah.html">Buka Dashboard Nasabah</a></div>
+</div>
+<div class="card">
 <h2>Akses Pengelola</h2>
 <p>Area khusus pengelola BANK MINI MSA AL-ITTIHAD. Login administrator diperlukan untuk membuka dashboard.</p>
 <div class="actions"><a class="btn" href="dashboard-utama-msa.html">Buka Dashboard Pengelola</a></div>
 </div>
 <div class="card">
 <h2>Top Up Tabungan melalui QRIS</h2>
-<p>Seluruh nasabah BANK MINI MSA AL-ITTIHAD dapat mengajukan penambahan saldo melalui QRIS. Saldo akan ditambahkan setelah verifikasi manual oleh Admin.</p>
+<p>Nasabah dapat mengajukan penambahan saldo melalui QRIS. Saldo ditambahkan setelah verifikasi pembayaran oleh Admin.</p>
 <div class="actions"><a class="btn" href="qris-topup.html">Top Up dengan QRIS</a></div>
 </div>
 <div class="card">
 <h2>Layanan Pembiayaan</h2>
-<p>BANK MINI MSA AL-ITTIHAD menyediakan layanan pengajuan pembiayaan untuk kebutuhan pribadi/keluarga, pendidikan, dan modal usaha. Pendaftaran akun masyarakat umum dapat dilakukan secara mandiri tanpa persetujuan Admin.</p>
+<p>BANK MINI MSA AL-ITTIHAD menyediakan layanan pengajuan pembiayaan. Pendaftaran akun pemohon dapat dilakukan secara mandiri.</p>
 <div class="actions"><a class="btn" href="daftar-akun-bank-mini.html">Daftar Akun</a><a class="btn alt" href="login-bank-mini.html">Login Pemohon</a></div>
 </div>
 <div class="card">
@@ -45,11 +49,8 @@ h2,h3{color:#075333}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20p
 <p><a href="index.html">← Kembali ke website PPTQ Al-Ittihad</a></p>
 </main><script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js")
-      .then(reg => console.log("Bank Mini PWA aktif:", reg.scope))
-      .catch(err => console.error("PWA service worker gagal:", err));
-  });
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("sw.js").then(reg => console.log("Bank Mini PWA aktif:", reg.scope)).catch(err => console.error("PWA service worker gagal:", err));
+ });
 }
-</script>
-</body></html>
+</script></body></html>
