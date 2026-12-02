@@ -28,7 +28,7 @@ let user=null;
 const qrisPayload="00020101021126570011ID.DANA.WWW011893600915302785741402090278574140303UMI51440014ID.CO.QRIS.WWW0215ID10265273635620303UMI5204899953033605802ID5925BANK MINI MSA AL-ITTIHAD,6009Kab. Wajo6105909536304C9D8";
 new QRCode($("qrisCode"),{text:qrisPayload,width:320,height:320,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
 async function init(){
- const {data:{session}}=await db.auth.getSession();if(!session){location.href='login-bank-mini.html?next=qris-topup.html';return;}user=session.user;
+ const {data:{session}}=await db.auth.getSession();if(!session){location.href='login-orangtua.html?next=qris-topup.html';return;}user=session.user;
  const {data:accounts,error}=await db.from('bank_rekening').select('id,nomor_rekening,nama_pemilik,kelompok,bank_jenis_tabungan(nama,kode)').eq('status','aktif').order('id');
  if(error){$('status').textContent='Gagal memuat rekening: '+error.message;return;}
  const sel=$('rekening');sel.replaceChildren(new Option('Pilih rekening tabungan',''));
