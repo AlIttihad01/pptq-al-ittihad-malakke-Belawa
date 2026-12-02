@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BANK MINI MSA AL-ITTIHAD</title>
+<meta name="theme-color" content="#075333">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f8f4;color:#24352c;line-height:1.7}
 header{background:#075333;color:white;text-align:center;padding:28px 15px}main{max-width:850px;margin:30px auto;padding:0 15px}
@@ -37,4 +43,13 @@ h2,h3{color:#075333}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20p
 <p class="note">Catatan: Ketentuan akad dan pelaksanaannya perlu ditelaah serta disahkan oleh pihak yang kompeten dalam fikih muamalah dan keuangan syariah sebelum pembiayaan dijalankan.</p>
 </div>
 <p><a href="index.html">← Kembali ke website PPTQ Al-Ittihad</a></p>
-</main></body></html>
+</main><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js")
+      .then(reg => console.log("Bank Mini PWA aktif:", reg.scope))
+      .catch(err => console.error("PWA service worker gagal:", err));
+  });
+}
+</script>
+</body></html>
