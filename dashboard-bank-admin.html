@@ -164,13 +164,47 @@ el("santri").addEventListener("change",()=>{
 });
 async function muatSemua(){
  el("rekeningRows").innerHTML='<tr><td colspan="6">Memuat rekening...</td></tr>';
+ el("status").textContent="Memuat rekening, produk, dan saldo nasabah...";
  const [ar,br,pr]=await Promise.all([
   db.from("bank_rekening").select("id,nomor_rekening,kelompok,nama_pemilik,status,jenis_tabungan_id,santri_id").order("id",{ascending:false}),
   db.rpc("ringkasan_saldo_bank"),
   db.from("bank_jenis_tabungan").select("id,kode,nama,tujuan,prefix_rekening,aktif,urutan").order("urutan")
  ]);
- if(ar.error||br.error||pr.error){el("rekeningRows").innerHTML='<tr><td colspan="6">Gagal memuat data: '+esc(ar.error?.message||br.error?.message||pr.error?.message)+'</td></tr>';return;}
- accounts=ar.data||[];balances=br.data||[];products=pr.data||[];
+ if(ar.error||pr.error){
+  const err=ar.error||pr.error;
+  el("status").textContent="Gagal memuat rekening/produk: "+err.message;
+  el("rekeningRows").innerHTML='<tr><td colspan="6">Gagal memuat data: '+esc(err.message)+'</td></tr>';
+  el("kpiProduk").textContent="—";el("kpiRekening").textContent="—";el("kpiSaldo").textContent="—";el("kpiBersaldo").textContent="—";
+  return;
+ }
+ accounts=ar.data||[];
+ products=pr.data||[];
+ let saldoSource=br.data||[];
+ let saldoNote="";
+ if(br.error||(accounts.length>0&&saldoSource.length===0)){
+  // Fallback aman: hitung saldo dari transaksi yang dapat dibaca oleh akun admin
+  // sesuai kebijakan RLS pada bank_transaksi.
+  const tr=await db.from("bank_transaksi").select("rekening_id,jenis,jumlah");
+  if(tr.error){
+   el("status").textContent="Rekening dan produk terbaca, tetapi saldo gagal dimuat: "+(br.error?.message||tr.error.message);
+   el("rekeningRows").innerHTML='<tr><td colspan="6">Saldo belum dapat dihitung. '+esc(br.error?.message||tr.error.message)+'</td></tr>';
+   el("kpiProduk").textContent=products.filter(p=>p.aktif).length;
+   el("kpiRekening").textContent=accounts.filter(a=>a.status==="aktif").length;
+   el("kpiSaldo").textContent="Tidak tersedia";el("kpiBersaldo").textContent="—";
+   return;
+  }
+  const totals=new Map();
+  (tr.data||[]).forEach(t=>{
+   const key=String(t.rekening_id);
+   const amount=Number(t.jumlah)||0;
+   totals.set(key,(totals.get(key)||0)+(t.jenis==="setoran"?amount:-amount));
+  });
+  saldoSource=accounts.map(a=>({id:a.id,saldo:totals.get(String(a.id))||0}));
+  saldoNote="Saldo dihitung dari catatan transaksi karena ringkasan saldo otomatis tidak tersedia.";
+ } else {
+  saldoNote="Saldo berhasil dimuat dari ringkasan rekening.";
+ }
+ balances=saldoSource;
  const options=products.filter(p=>p.aktif).map(p=>'<option value="'+p.id+'">'+esc(p.kode+' - '+p.nama)+'</option>').join("");
  el("produk").innerHTML=options;el("filterProduk").innerHTML='<option value="">Semua Produk</option>'+options;el("laporanProduk").innerHTML='<option value="">Semua Produk</option>'+options;
  const bm=balanceMap(),pm=prodMap();
@@ -183,6 +217,7 @@ async function muatSemua(){
  el("rekening").innerHTML='<option value="">Pilih rekening</option>'+accounts.filter(a=>a.status==="aktif").map(a=>{
   const p=pm.get(String(a.jenis_tabungan_id));return '<option value="'+a.id+'">'+esc((a.nomor_rekening||"-")+" | "+a.nama_pemilik+" | "+(p?.nama||""))+'</option>';
  }).join("");
+ el("status").textContent="Data diperbarui. "+saldoNote;
 }
 function renderAccounts(){
  const term=el("cari").value.trim().toLowerCase(),prod=el("filterProduk").value,group=el("filterKelompok").value;
