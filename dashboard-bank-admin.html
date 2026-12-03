@@ -339,6 +339,7 @@ async function muatRiwayatTransferAdmin(){
  if(error){body.innerHTML='<tr><td colspan="7">Riwayat gagal dimuat: '+esc(error.message)+'</td></tr>';return;}
  body.innerHTML=(data||[]).map(x=>'<tr><td>'+new Date(x.dibuat_pada).toLocaleString("id-ID")+'</td><td>'+esc(namaRekeningAdmin(x.rekening_asal_id))+'</td><td>'+esc(namaRekeningAdmin(x.rekening_tujuan_id))+'</td><td><strong>'+fmt(x.jumlah)+'</strong></td><td>'+esc(x.dibuat_oleh||"-")+'</td><td>'+esc(x.keterangan||"-")+'</td><td>'+esc(x.id)+'</td></tr>').join("")||'<tr><td colspan="7">Belum ada riwayat transfer.</td></tr>';
 }
-\nasync function keluar(){await db.auth.signOut();location.href="admin.html";}
+
+async function keluar(){await db.auth.signOut();location.href="admin.html";}
 init();
 </script></body></html>
