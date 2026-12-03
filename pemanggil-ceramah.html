@@ -65,7 +65,7 @@ footer{text-align:center;padding:24px;color:#71677f;font-size:13px}
   <p id="adminMessage" aria-live="polite"></p>
   <div id="adminPanel" class="hidden">
    <div class="actions"><button type="button" id="reloadAdmin">Muat Ulang Data</button><button type="button" id="logoutAdmin" class="secondary">Keluar</button></div>
-   <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Tanggal masuk</th><th>Pemohon</th><th>Kegiatan</th><th>Tanggal acara</th><th>Lokasi</th><th>Status</th><th>Ubah status</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+   <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Tanggal masuk</th><th>Pemohon</th><th>Kegiatan</th><th>Tanggal acara</th><th>Lokasi</th><th>Tema / Catatan</th><th>Status</th><th>Ubah status</th></tr></thead><tbody id="adminRows"></tbody></table></div>
   </div>
  </section>
 </main>
@@ -77,35 +77,101 @@ const SUPABASE_KEY="sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("tanggal").min=new Date().toLocaleDateString("en-CA");
+const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+$("tanggal").min=localDate();
+
 $("requestForm").addEventListener("submit",async e=>{
- e.preventDefault();$("submitBtn").disabled=true;$("formMessage").className="";$("formMessage").textContent="Mengirim permintaan...";
- const payload={nama_pemohon:$("nama").value.trim(),no_hp:$("hp").value.trim(),email:$("email").value.trim()||null,nama_instansi:$("instansi").value.trim()||null,jenis_acara:$("jenis").value,tanggal_acara:$("tanggal").value,waktu_acara:$("waktu").value.trim()||null,lokasi_acara:$("lokasi").value.trim(),tema_ceramah:$("tema").value.trim()||null,catatan:$("catatan").value.trim()||null};
- const {error}=await db.from("permintaan_ceramah").insert(payload);
- $("submitBtn").disabled=false;
- if(error){$("formMessage").className="error";$("formMessage").textContent="Permintaan belum berhasil dikirim. Silakan coba kembali atau hubungi pengelola.";return;}
- $("formMessage").className="success";$("formMessage").textContent="Alhamdulillah, permintaan ceramah berhasil dikirim. Pengelola akan menghubungi pemohon untuk konfirmasi.";
- $("requestForm").reset();
+ e.preventDefault();
+ const btn=$("submitBtn"),msg=$("formMessage");
+ btn.disabled=true;msg.className="";msg.textContent="Mengirim permintaan...";
+ const payload={
+  nama_pemohon:$("nama").value.trim(),no_hp:$("hp").value.trim(),
+  email:$("email").value.trim()||null,nama_instansi:$("instansi").value.trim()||null,
+  jenis_acara:$("jenis").value,tanggal_acara:$("tanggal").value,
+  waktu_acara:$("waktu").value.trim()||null,lokasi_acara:$("lokasi").value.trim(),
+  tema_ceramah:$("tema").value.trim()||null,catatan:$("catatan").value.trim()||null
+ };
+ try{
+  const {error}=await db.from("permintaan_ceramah").insert(payload);
+  if(error) throw error;
+  msg.className="success";
+  msg.textContent="Alhamdulillah, permintaan ceramah berhasil dikirim. Pengelola akan menghubungi pemohon untuk konfirmasi.";
+  $("requestForm").reset();
+  $("tanggal").min=localDate();
+ }catch(error){
+  console.error("Gagal mengirim permintaan ceramah:",error);
+  msg.className="error";
+  msg.textContent="Permintaan belum berhasil dikirim. Periksa koneksi internet atau hubungi pengelola melalui WhatsApp.";
+ }finally{btn.disabled=false;}
 });
+
 async function loadAdmin(){
- $("adminMessage").textContent="Memeriksa akun...";
- const {data:{session},error:sessionError}=await db.auth.getSession();
- if(sessionError||!session){$("adminMessage").textContent="Silakan login terlebih dahulu menggunakan akun admin Bank Mini.";return;}
- const {data:profile,error}=await db.from("profil_pengguna").select("peran").eq("id",session.user.id).maybeSingle();
- if(error||profile?.peran!=="admin"){$("adminMessage").textContent="Akses ditolak. Akun ini bukan admin Bank MSA.";return;}
- $("adminMessage").textContent="Akses admin berhasil diverifikasi.";
- $("adminPanel").classList.remove("hidden");$("adminLogin").classList.add("hidden");
- const {data,error:loadError}=await db.from("permintaan_ceramah").select("*").order("created_at",{ascending:false}).limit(100);
- if(loadError){$("adminMessage").textContent="Data belum dapat dimuat. Periksa hak akses admin.";return;}
- $("adminRows").innerHTML=(data||[]).map(row=>'<tr><td>'+safe(new Date(row.created_at).toLocaleString("id-ID"))+'</td><td>'+safe(row.nama_pemohon)+'<br>'+safe(row.no_hp)+'</td><td>'+safe(row.jenis_acara)+'</td><td>'+safe(row.tanggal_acara)+(row.waktu_acara?"<br>"+safe(row.waktu_acara):"")+'</td><td>'+safe(row.lokasi_acara)+'</td><td><span class="status">'+safe(row.status)+'</span></td><td><select data-id="'+safe(row.id)+'" class="statusSelect"><option value="menunggu" '+(row.status==="menunggu"?"selected":"")+'>Menunggu</option><option value="dikonfirmasi" '+(row.status==="dikonfirmasi"?"selected":"")+'>Dikonfirmasi</option><option value="selesai" '+(row.status==="selesai"?"selected":"")+'>Selesai</option><option value="ditolak" '+(row.status==="ditolak"?"selected":"")+'>Ditolak</option></select></td></tr>').join("")||'<tr><td colspan="7">Belum ada permintaan ceramah.</td></tr>';
- document.querySelectorAll(".statusSelect").forEach(el=>el.addEventListener("change",async()=>{
-  const {error:updateError}=await db.from("permintaan_ceramah").update({status:el.value,updated_at:new Date().toISOString()}).eq("id",el.dataset.id);
-  if(updateError){$("adminMessage").textContent="Status belum berhasil diperbarui.";return;}
-  $("adminMessage").textContent="Status permintaan berhasil diperbarui.";
- }));
+ const message=$("adminMessage"),panel=$("adminPanel"),login=$("adminLogin");
+ message.className="";message.textContent="Memeriksa akun admin...";
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(!session){
+   panel.classList.add("hidden");login.classList.remove("hidden");
+   message.textContent="Silakan login terlebih dahulu menggunakan akun admin Bank Mini.";
+   return;
+  }
+  const {data:profile,error:profileError}=await db.from("profil_pengguna").select("peran").eq("id",session.user.id).maybeSingle();
+  if(profileError) throw profileError;
+  if(profile?.peran!=="admin"){
+   panel.classList.add("hidden");login.classList.remove("hidden");
+   message.className="error";message.textContent="Akses ditolak. Akun ini bukan admin Bank MSA.";
+   return;
+  }
+  const {data,error:loadError}=await db.from("permintaan_ceramah").select("id,created_at,nama_pemohon,no_hp,jenis_acara,tanggal_acara,waktu_acara,lokasi_acara,tema_ceramah,catatan,status").order("created_at",{ascending:false}).limit(100);
+  if(loadError) throw loadError;
+  $("adminRows").innerHTML=(data||[]).map(row=>{
+   const detail=[row.tema_ceramah?("Tema: "+row.tema_ceramah):"",row.catatan?("Catatan: "+row.catatan):""].filter(Boolean).join("\n");
+   const date=new Date(row.created_at);
+   return '<tr><td>'+safe(date.toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"}))+'</td>'+
+    '<td><strong>'+safe(row.nama_pemohon)+'</strong><br>'+safe(row.no_hp)+'</td>'+
+    '<td>'+safe(row.jenis_acara)+'</td>'+
+    '<td>'+safe(row.tanggal_acara)+(row.waktu_acara?"<br>"+safe(row.waktu_acara):"")+'</td>'+
+    '<td>'+safe(row.lokasi_acara)+'</td>'+
+    '<td style="white-space:pre-line">'+safe(detail||"—")+'</td>'+
+    '<td><span class="status">'+safe(row.status)+'</span></td>'+
+    '<td><select data-id="'+safe(row.id)+'" class="statusSelect" aria-label="Ubah status permintaan">'+
+    '<option value="menunggu" '+(row.status==="menunggu"?"selected":"")+'>Menunggu</option>'+
+    '<option value="dikonfirmasi" '+(row.status==="dikonfirmasi"?"selected":"")+'>Dikonfirmasi</option>'+
+    '<option value="selesai" '+(row.status==="selesai"?"selected":"")+'>Selesai</option>'+
+    '<option value="ditolak" '+(row.status==="ditolak"?"selected":"")+'>Ditolak</option></select></td></tr>';
+  }).join("")||'<tr><td colspan="8">Belum ada permintaan ceramah.</td></tr>';
+  panel.classList.remove("hidden");login.classList.add("hidden");
+  message.className="success";message.textContent="Akses admin terverifikasi. Menampilkan "+(data||[]).length+" permintaan terbaru.";
+  document.querySelectorAll(".statusSelect").forEach(el=>el.addEventListener("change",async()=>{
+   const previous=el.dataset.previous||el.querySelector("option[selected]")?.value||"menunggu";
+   el.disabled=true;message.className="";message.textContent="Menyimpan perubahan status...";
+   try{
+    const {data:updated,error:updateError}=await db.from("permintaan_ceramah").update({status:el.value,updated_at:new Date().toISOString()}).eq("id",el.dataset.id).select("id").maybeSingle();
+    if(updateError) throw updateError;
+    if(!updated) throw new Error("Tidak ada baris yang diperbarui. Periksa hak akses RLS.");
+    message.className="success";message.textContent="Status berhasil diperbarui.";
+    await loadAdmin();
+   }catch(error){
+    console.error("Gagal memperbarui status:",error);
+    message.className="error";message.textContent="Status belum berhasil diperbarui. Periksa hak akses admin.";
+    el.value=previous;
+   }finally{el.disabled=false;}
+  }));
+ }catch(error){
+  console.error("Pemeriksaan dashboard admin gagal:",error);
+  panel.classList.add("hidden");login.classList.remove("hidden");
+  message.className="error";message.textContent="Dashboard belum dapat dimuat. Pastikan sudah login dan koneksi internet tersedia.";
+ }
 }
 $("checkAdmin").addEventListener("click",loadAdmin);
 $("reloadAdmin").addEventListener("click",loadAdmin);
-$("logoutAdmin").addEventListener("click",async()=>{await db.auth.signOut();$("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");$("adminMessage").textContent="Anda telah keluar.";});
-</script>
+$("logoutAdmin").addEventListener("click",async()=>{
+ const message=$("adminMessage");
+ try{
+  const {error}=await db.auth.signOut();if(error) throw error;
+  $("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");
+  message.className="";message.textContent="Anda telah keluar dari dashboard ceramah.";
+ }catch(error){console.error(error);message.className="error";message.textContent="Gagal keluar. Silakan coba kembali.";}
+});</script>
 </body></html>
