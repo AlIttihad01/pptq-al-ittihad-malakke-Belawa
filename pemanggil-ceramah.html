@@ -77,7 +77,7 @@ const SUPABASE_URL="https://cpdkqqxvjfbcoucelhmr.supabase.co";
 const SUPABASE_KEY="sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-const waNumber=value=>{let n=String(value??"").replace(/\\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);else if(n.startsWith("8"))n="62"+n;return n;};
+const waNumber=value=>{let n=String(value??"").replace(/\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);else if(n.startsWith("8"))n="62"+n;return n;};
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 $("tanggal").min=localDate();
