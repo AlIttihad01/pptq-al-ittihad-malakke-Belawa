@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemanggil Ceramah | BANK MSA AL-ITTIHAD</title>
+<meta name="theme-color" content="#6d28d9">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f7f5fc;color:#29243a;line-height:1.6}
+header{background:linear-gradient(135deg,#4c1d95,#7e22ce);color:#fff;text-align:center;padding:30px 16px}
+header h1{margin:0;font-size:clamp(23px,4vw,34px)}header p{margin:7px 0 0;color:#ede9fe}
+main{max-width:900px;margin:24px auto;padding:0 15px}.card{background:#fff;border:1px solid #e9ddfb;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 5px 20px #3b07640c}
+h2,h3{color:#5b21b6;margin-top:0}.muted{color:#6b6478;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d8cce9;border-radius:9px;font:inherit;background:#fff;color:#29243a}
+textarea{min-height:90px;resize:vertical}.field{margin-bottom:13px}
+button,.btn{display:inline-block;border:0;border-radius:9px;padding:12px 18px;background:#6d28d9;color:white;text-decoration:none;font-weight:700;cursor:pointer}
+button.secondary,.btn.secondary{background:#ede9fe;color:#5b21b6}
+.note{background:#f3e8ff;padding:13px;border-radius:10px;color:#4c1d95;font-size:14px}
+.status{display:inline-block;border-radius:30px;padding:4px 10px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:bold}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:13px}th{background:#f5f0ff;color:#5b21b6}.table-wrap{overflow:auto}
+.hidden{display:none}.error{color:#b42318}.success{color:#15803d}.actions{display:flex;gap:10px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0}.stat{background:#f5f0ff;border:1px solid #e9ddfb;border-radius:10px;padding:11px}.stat strong{display:block;font-size:22px;color:#5b21b6}.stat span{font-size:12px;color:#6b6478}.contact-link{color:#6d28d9;font-weight:700;text-decoration:none}.contact-link:hover{text-decoration:underline}
+footer{text-align:center;padding:24px;color:#71677f;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div style="font-size:34px">🎙️</div>
+ <h1>PEMANGGIL CERAMAH</h1>
+ <p>Gurutta Muhammad Sabir Alimuddin, S.HI., SE., M.Pd.</p>
+ <p style="font-size:13px">Layanan resmi BANK MSA AL-ITTIHAD</p>
+</header>
+<main>
+ <section class="card">
+  <h2>Formulir Permintaan Ceramah</h2>
+  <p class="muted">Silakan isi data undangan dengan lengkap. Permintaan akan diterima oleh pengelola untuk diperiksa dan dikonfirmasi.</p>
+  <div class="note">Pengiriman formulir belum berarti jadwal telah disetujui. Pengelola akan menghubungi pemohon melalui nomor WhatsApp yang dicantumkan.</div>
+  <form id="requestForm">
+   <div class="grid">
+    <div class="field"><label for="nama">Nama pemohon *</label><input id="nama" required maxlength="150" autocomplete="name"></div>
+    <div class="field"><label for="hp">Nomor WhatsApp *</label><input id="hp" required maxlength="25" placeholder="08xxxxxxxxxx" inputmode="tel"></div>
+    <div class="field"><label for="email">Email (opsional)</label><input id="email" type="email" maxlength="150"></div>
+    <div class="field"><label for="instansi">Nama masjid / instansi</label><input id="instansi" maxlength="150"></div>
+    <div class="field"><label for="jenis">Jenis kegiatan *</label><select id="jenis" required><option value="">Pilih kegiatan</option><option>Pengajian umum</option><option>Tablig akbar</option><option>Maulid Nabi</option><option>Isra Mikraj</option><option>Walimatul Ursy</option><option>Pengajian keluarga</option><option>Kegiatan keagamaan lainnya</option></select></div>
+    <div class="field"><label for="tanggal">Tanggal kegiatan *</label><input id="tanggal" type="date" required></div>
+    <div class="field"><label for="waktu">Waktu kegiatan</label><input id="waktu" placeholder="Contoh: 19.30 WITA"></div>
+    <div class="field"><label for="lokasi">Lokasi / alamat kegiatan *</label><input id="lokasi" required maxlength="250" placeholder="Nama masjid, desa, kecamatan"></div>
+   </div>
+   <div class="field"><label for="tema">Tema / materi yang diharapkan</label><input id="tema" maxlength="250"></div>
+   <div class="field"><label for="catatan">Catatan tambahan</label><textarea id="catatan" maxlength="1500"></textarea></div>
+   <button id="submitBtn" type="submit">Kirim Permintaan Ceramah</button>
+   <p id="formMessage" aria-live="polite"></p>
+  </form>
+ </section>
+ <section class="card">
+  <h2>Informasi Layanan</h2>
+  <p>Untuk pertanyaan atau konfirmasi lebih lanjut, silakan menghubungi pengelola melalui WhatsApp.</p>
+  <div class="actions"><a class="btn" href="https://wa.me/628114610910?text=Assalamu%27alaikum%2C%20saya%20ingin%20bertanya%20tentang%20permintaan%20ceramah." target="_blank" rel="noopener">Hubungi WhatsApp</a><a class="btn secondary" href="bank-mini.html">Kembali ke Bank Mini</a></div>
+ </section>
+ <section class="card">
+  <h2>Dashboard Admin Ceramah</h2>
+  <p class="muted">Khusus admin Bank MSA yang telah login menggunakan akun dengan peran admin.</p>
+  <div id="adminLogin" class="actions"><a class="btn secondary" href="admin.html">Login Admin</a><button type="button" id="checkAdmin" class="secondary">Periksa Akses Admin</button></div>
+  <p id="adminMessage" aria-live="polite"></p>
+  <div id="adminPanel" class="hidden">
+   <div class="actions"><button type="button" id="reloadAdmin">Muat Ulang Data</button><button type="button" id="logoutAdmin" class="secondary">Keluar</button></div>
+   <div class="stats" id="adminStats" aria-live="polite"></div>
+   <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Tanggal masuk</th><th>Pemohon / Kontak</th><th>Kegiatan</th><th>Tanggal acara</th><th>Lokasi</th><th>Tema / Catatan</th><th>Status</th><th>Ubah status</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+  </div>
+ </section>
+</main>
+<footer>BANK MSA AL-ITTIHAD · Layanan Pemanggil Ceramah · 2026</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://cpdkqqxvjfbcoucelhmr.supabase.co";
+const SUPABASE_KEY="sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const waNumber=value=>{let n=String(value??"").replace(/\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);else if(n.startsWith("8"))n="62"+n;return n;};
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+$("tanggal").min=localDate();
+
+$("requestForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("submitBtn"),msg=$("formMessage");
+ btn.disabled=true;msg.className="";msg.textContent="Mengirim permintaan...";
+ const payload={
+  nama_pemohon:$("nama").value.trim(),no_hp:$("hp").value.trim(),
+  email:$("email").value.trim()||null,nama_instansi:$("instansi").value.trim()||null,
+  jenis_acara:$("jenis").value,tanggal_acara:$("tanggal").value,
+  waktu_acara:$("waktu").value.trim()||null,lokasi_acara:$("lokasi").value.trim(),
+  tema_ceramah:$("tema").value.trim()||null,catatan:$("catatan").value.trim()||null
+ };
+ try{
+  const {error}=await db.from("permintaan_ceramah").insert(payload);
+  if(error) throw error;
+  msg.className="success";
+  msg.textContent="Alhamdulillah, permintaan ceramah berhasil dikirim. Pengelola akan menghubungi pemohon untuk konfirmasi.";
+  $("requestForm").reset();
+  $("tanggal").min=localDate();
+ }catch(error){
+  console.error("Gagal mengirim permintaan ceramah:",error);
+  msg.className="error";
+  msg.textContent="Permintaan belum berhasil dikirim. Periksa koneksi internet atau hubungi pengelola melalui WhatsApp.";
+ }finally{btn.disabled=false;}
+});
+
+async function loadAdmin(){
+ const message=$("adminMessage"),panel=$("adminPanel"),login=$("adminLogin");
+ message.className="";message.textContent="Memeriksa akun admin...";
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(!session){
+   panel.classList.add("hidden");login.classList.remove("hidden");
+   message.textContent="Silakan login terlebih dahulu menggunakan akun admin Bank Mini.";
+   return;
+  }
+  const {data:profile,error:profileError}=await db.from("profil_pengguna").select("peran").eq("id",session.user.id).maybeSingle();
+  if(profileError) throw profileError;
+  if(profile?.peran!=="admin"){
+   panel.classList.add("hidden");login.classList.remove("hidden");
+   message.className="error";message.textContent="Akses ditolak. Akun ini bukan admin Bank MSA.";
+   return;
+  }
+  const {data,error:loadError}=await db.from("permintaan_ceramah").select("id,created_at,nama_pemohon,no_hp,email,nama_instansi,jenis_acara,tanggal_acara,waktu_acara,lokasi_acara,tema_ceramah,catatan,status").order("created_at",{ascending:false}).limit(100);
+  if(loadError) throw loadError;
+  const rows=data||[];
+  const counts={menunggu:0,dikonfirmasi:0,selesai:0,ditolak:0};
+  rows.forEach(row=>{if(Object.prototype.hasOwnProperty.call(counts,row.status))counts[row.status]++;});
+  $("adminStats").innerHTML='<div class="stat"><strong>'+rows.length+'</strong><span>Total permintaan</span></div>'+
+   '<div class="stat"><strong>'+counts.menunggu+'</strong><span>Menunggu</span></div>'+
+   '<div class="stat"><strong>'+counts.dikonfirmasi+'</strong><span>Dikonfirmasi</span></div>'+
+   '<div class="stat"><strong>'+counts.selesai+'</strong><span>Selesai</span></div>'+
+   '<div class="stat"><strong>'+counts.ditolak+'</strong><span>Ditolak</span></div>';
+  $("adminRows").innerHTML=rows.map(row=>{
+   const detail=[row.tema_ceramah?("Tema: "+row.tema_ceramah):"",row.catatan?("Catatan: "+row.catatan):""].filter(Boolean).join("\n");
+   const date=new Date(row.created_at);
+   return '<tr><td>'+safe(date.toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"}))+'</td>'+
+    '<td><strong>'+safe(row.nama_pemohon)+'</strong>'+(row.nama_instansi?'<br>'+safe(row.nama_instansi):'')+'<br><a class="contact-link" href="https://wa.me/'+safe(waNumber(row.no_hp))+'" target="_blank" rel="noopener">WhatsApp: '+safe(row.no_hp)+'</a>'+(row.email?'<br><span class="muted">'+safe(row.email)+'</span>':'')+'</td>'+
+    '<td>'+safe(row.jenis_acara)+'</td>'+
+    '<td>'+safe(row.tanggal_acara)+(row.waktu_acara?"<br>"+safe(row.waktu_acara):"")+'</td>'+
+    '<td>'+safe(row.lokasi_acara)+'</td>'+
+    '<td style="white-space:pre-line">'+safe(detail||"—")+'</td>'+
+    '<td><span class="status">'+safe(row.status)+'</span></td>'+
+    '<td><select data-id="'+safe(row.id)+'" class="statusSelect" aria-label="Ubah status permintaan">'+
+    '<option value="menunggu" '+(row.status==="menunggu"?"selected":"")+'>Menunggu</option>'+
+    '<option value="dikonfirmasi" '+(row.status==="dikonfirmasi"?"selected":"")+'>Dikonfirmasi</option>'+
+    '<option value="selesai" '+(row.status==="selesai"?"selected":"")+'>Selesai</option>'+
+    '<option value="ditolak" '+(row.status==="ditolak"?"selected":"")+'>Ditolak</option></select></td></tr>';
+  }).join("")||'<tr><td colspan="8">Belum ada permintaan ceramah.</td></tr>';
+  panel.classList.remove("hidden");login.classList.add("hidden");
+  message.className="success";message.textContent="Akses admin terverifikasi. Menampilkan "+(data||[]).length+" permintaan terbaru.";
+  document.querySelectorAll(".statusSelect").forEach(el=>el.addEventListener("change",async()=>{
+   const previous=el.dataset.previous||el.querySelector("option[selected]")?.value||"menunggu";
+   el.disabled=true;message.className="";message.textContent="Menyimpan perubahan status...";
+   try{
+    const {data:updated,error:updateError}=await db.from("permintaan_ceramah").update({status:el.value,updated_at:new Date().toISOString()}).eq("id",el.dataset.id).select("id").maybeSingle();
+    if(updateError) throw updateError;
+    if(!updated) throw new Error("Tidak ada baris yang diperbarui. Periksa hak akses RLS.");
+    message.className="success";message.textContent="Status berhasil diperbarui.";
+    await loadAdmin();
+   }catch(error){
+    console.error("Gagal memperbarui status:",error);
+    message.className="error";message.textContent="Status belum berhasil diperbarui. Periksa hak akses admin.";
+    el.value=previous;
+   }finally{el.disabled=false;}
+  }));
+ }catch(error){
+  console.error("Pemeriksaan dashboard admin gagal:",error);
+  panel.classList.add("hidden");login.classList.remove("hidden");
+  message.className="error";message.textContent="Dashboard belum dapat dimuat. Pastikan sudah login dan koneksi internet tersedia.";
+ }
+}
+$("checkAdmin").addEventListener("click",loadAdmin);
+$("reloadAdmin").addEventListener("click",loadAdmin);
+$("logoutAdmin").addEventListener("click",async()=>{
+ const message=$("adminMessage");
+ try{
+  const {error}=await db.auth.signOut();if(error) throw error;
+  $("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");
+  message.className="";message.textContent="Anda telah keluar dari dashboard ceramah.";
+ }catch(error){console.error(error);message.className="error";message.textContent="Gagal keluar. Silakan coba kembali.";}
+});</script>
+</body></html>
+<!-- GitHub Pages refresh: 2026-12-03 -->
