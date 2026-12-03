@@ -62,7 +62,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
  <section class="card" style="margin-top:14px;border:1px solid #d8b4fe;background:linear-gradient(135deg,#fcfaff,#f5edff)">
   <h2 style="color:#6d28d9">🎙️ Layanan Pemanggil Ceramah</h2>
   <p class="muted">Ajukan undangan ceramah Gurutta Muhammad Sabir Alimuddin, S.HI., SE., M.Pd. langsung melalui layanan BANK MSA AL-ITTIHAD.</p>
-  <div class="actions"><a class="btn" style="background:#6d28d9" href="pemanggil-ceramah.html">Buka Layanan Pemanggil Ceramah</a></div>
+  <div class="actions"><a class="btn" style="background:#6d28d9" href="../pemanggil-ceramah/">Buka Layanan Pemanggil Ceramah</a></div>
  </section>
  <section class="card" style="margin-top:14px"><h2>Informasi Layanan</h2><div class="notice">Saldo dan riwayat ditampilkan berdasarkan rekening yang diizinkan untuk diakses oleh akun Anda. Transfer memerlukan PIN transaksi 6 angka. Pastikan nama penerima benar sebelum mengonfirmasi. Jangan pernah membagikan kata sandi atau kode keamanan kepada siapa pun.</div></section>
 </main>
@@ -77,7 +77,7 @@ const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 function barisKosong(teks){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent=teks;$("barisRiwayat").replaceChildren(tr);tr.append(td);}
 async function init(){
  const {data:sessionData,error:sessionError}=await db.auth.getSession();
- if(sessionError||!sessionData.session){location.replace("login-nasabah.html");return;}
+ if(sessionError||!sessionData.session){location.replace("../login-nasabah.html");return;}
  const user=sessionData.session.user;
  $("status").textContent="Login berhasil";
  let profile=null;
@@ -164,7 +164,7 @@ $("formTransfer").addEventListener("submit",async e=>{
  finally{btn.disabled=false;btn.textContent="LANJUTKAN TRANSFER";}
 });
 
-$("keluar").addEventListener("click",async()=>{await db.auth.signOut();location.replace("login-nasabah.html");});
+$("keluar").addEventListener("click",async()=>{await db.auth.signOut();location.replace("../login-nasabah.html");});
 pinStatus();
 init().catch(err=>{console.error(err);$("status").textContent="Terjadi kendala saat memuat dashboard.";});
 </script>
