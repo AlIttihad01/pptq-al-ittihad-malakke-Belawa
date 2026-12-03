@@ -61,7 +61,7 @@ footer{text-align:center;padding:24px;color:#71677f;font-size:13px}
  <section class="card">
   <h2>Dashboard Admin Ceramah</h2>
   <p class="muted">Khusus admin Bank MSA yang telah login menggunakan akun dengan peran admin.</p>
-  <div id="adminLogin" class="actions"><a class="btn secondary" href="login-bank-mini.html">Login Admin</a><button type="button" id="checkAdmin" class="secondary">Periksa Akses Admin</button></div>
+  <div id="adminLogin" class="actions"><a class="btn secondary" href="admin.html">Login Admin</a><button type="button" id="checkAdmin" class="secondary">Periksa Akses Admin</button></div>
   <p id="adminMessage" aria-live="polite"></p>
   <div id="adminPanel" class="hidden">
    <div class="actions"><button type="button" id="reloadAdmin">Muat Ulang Data</button><button type="button" id="logoutAdmin" class="secondary">Keluar</button></div>
@@ -91,8 +91,8 @@ async function loadAdmin(){
  $("adminMessage").textContent="Memeriksa akun...";
  const {data:{session},error:sessionError}=await db.auth.getSession();
  if(sessionError||!session){$("adminMessage").textContent="Silakan login terlebih dahulu menggunakan akun admin Bank Mini.";return;}
- const {data:profile,error}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
- if(error||profile?.role!=="admin"){$("adminMessage").textContent="Akses ditolak. Akun ini bukan admin Bank MSA.";return;}
+ const {data:profile,error}=await db.from("profil_pengguna").select("peran").eq("id",session.user.id).maybeSingle();
+ if(error||profile?.peran!=="admin"){$("adminMessage").textContent="Akses ditolak. Akun ini bukan admin Bank MSA.";return;}
  $("adminMessage").textContent="Akses admin berhasil diverifikasi.";
  $("adminPanel").classList.remove("hidden");$("adminLogin").classList.add("hidden");
  const {data,error:loadError}=await db.from("permintaan_ceramah").select("*").order("created_at",{ascending:false}).limit(100);
