@@ -19,9 +19,9 @@ button.secondary,.btn.secondary{background:#ede9fe;color:#5b21b6}
 .note{background:#f3e8ff;padding:13px;border-radius:10px;color:#4c1d95;font-size:14px}
 .status{display:inline-block;border-radius:30px;padding:4px 10px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:bold}
 table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:13px}th{background:#f5f0ff;color:#5b21b6}.table-wrap{overflow:auto}
-.hidden{display:none}.error{color:#b42318}.success{color:#15803d}.actions{display:flex;gap:10px;flex-wrap:wrap}
+.hidden{display:none}.error{color:#b42318}.success{color:#15803d}.actions{display:flex;gap:10px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0}.stat{background:#f5f0ff;border:1px solid #e9ddfb;border-radius:10px;padding:11px}.stat strong{display:block;font-size:22px;color:#5b21b6}.stat span{font-size:12px;color:#6b6478}.contact-link{color:#6d28d9;font-weight:700;text-decoration:none}.contact-link:hover{text-decoration:underline}
 footer{text-align:center;padding:24px;color:#71677f;font-size:13px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:17px}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -65,7 +65,8 @@ footer{text-align:center;padding:24px;color:#71677f;font-size:13px}
   <p id="adminMessage" aria-live="polite"></p>
   <div id="adminPanel" class="hidden">
    <div class="actions"><button type="button" id="reloadAdmin">Muat Ulang Data</button><button type="button" id="logoutAdmin" class="secondary">Keluar</button></div>
-   <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Tanggal masuk</th><th>Pemohon</th><th>Kegiatan</th><th>Tanggal acara</th><th>Lokasi</th><th>Tema / Catatan</th><th>Status</th><th>Ubah status</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+   <div class="stats" id="adminStats" aria-live="polite"></div>
+   <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Tanggal masuk</th><th>Pemohon / Kontak</th><th>Kegiatan</th><th>Tanggal acara</th><th>Lokasi</th><th>Tema / Catatan</th><th>Status</th><th>Ubah status</th></tr></thead><tbody id="adminRows"></tbody></table></div>
   </div>
  </section>
 </main>
@@ -76,6 +77,7 @@ const SUPABASE_URL="https://cpdkqqxvjfbcoucelhmr.supabase.co";
 const SUPABASE_KEY="sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+const waNumber=value=>{let n=String(value??"").replace(/\\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);else if(n.startsWith("8"))n="62"+n;return n;};
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 $("tanggal").min=localDate();
@@ -123,13 +125,21 @@ async function loadAdmin(){
    message.className="error";message.textContent="Akses ditolak. Akun ini bukan admin Bank MSA.";
    return;
   }
-  const {data,error:loadError}=await db.from("permintaan_ceramah").select("id,created_at,nama_pemohon,no_hp,jenis_acara,tanggal_acara,waktu_acara,lokasi_acara,tema_ceramah,catatan,status").order("created_at",{ascending:false}).limit(100);
+  const {data,error:loadError}=await db.from("permintaan_ceramah").select("id,created_at,nama_pemohon,no_hp,email,nama_instansi,jenis_acara,tanggal_acara,waktu_acara,lokasi_acara,tema_ceramah,catatan,status").order("created_at",{ascending:false}).limit(100);
   if(loadError) throw loadError;
-  $("adminRows").innerHTML=(data||[]).map(row=>{
+  const rows=data||[];
+  const counts={menunggu:0,dikonfirmasi:0,selesai:0,ditolak:0};
+  rows.forEach(row=>{if(Object.prototype.hasOwnProperty.call(counts,row.status))counts[row.status]++;});
+  $("adminStats").innerHTML='<div class="stat"><strong>'+rows.length+'</strong><span>Total permintaan</span></div>'+
+   '<div class="stat"><strong>'+counts.menunggu+'</strong><span>Menunggu</span></div>'+
+   '<div class="stat"><strong>'+counts.dikonfirmasi+'</strong><span>Dikonfirmasi</span></div>'+
+   '<div class="stat"><strong>'+counts.selesai+'</strong><span>Selesai</span></div>'+
+   '<div class="stat"><strong>'+counts.ditolak+'</strong><span>Ditolak</span></div>';
+  $("adminRows").innerHTML=rows.map(row=>{
    const detail=[row.tema_ceramah?("Tema: "+row.tema_ceramah):"",row.catatan?("Catatan: "+row.catatan):""].filter(Boolean).join("\n");
    const date=new Date(row.created_at);
    return '<tr><td>'+safe(date.toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"}))+'</td>'+
-    '<td><strong>'+safe(row.nama_pemohon)+'</strong><br>'+safe(row.no_hp)+'</td>'+
+    '<td><strong>'+safe(row.nama_pemohon)+'</strong>'+(row.nama_instansi?'<br>'+safe(row.nama_instansi):'')+'<br><a class="contact-link" href="https://wa.me/'+safe(waNumber(row.no_hp))+'" target="_blank" rel="noopener">WhatsApp: '+safe(row.no_hp)+'</a>'+(row.email?'<br><span class="muted">'+safe(row.email)+'</span>':'')+'</td>'+
     '<td>'+safe(row.jenis_acara)+'</td>'+
     '<td>'+safe(row.tanggal_acara)+(row.waktu_acara?"<br>"+safe(row.waktu_acara):"")+'</td>'+
     '<td>'+safe(row.lokasi_acara)+'</td>'+
