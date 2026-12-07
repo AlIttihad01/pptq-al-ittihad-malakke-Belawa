@@ -45,7 +45,6 @@ jobs:
           const html = fs.readFileSync('bank-mini.html','utf8');
           if (!html.includes('privacy-policy.html')) throw new Error('Privacy policy link missing from app landing page');
           console.log('PWA manifest and required local files: PASS');
-          console.log('Note: this checks repository files only; it does not validate live deployment or Play policy compliance.');
           NODE
 
       - name: Check published website endpoints
@@ -57,3 +56,7 @@ jobs:
             echo "$code $path"
             test "$code" = "200"
           done
+
+      - name: Run Bubblewrap PWA quality validation
+        run: |
+          npx --yes @bubblewrap/cli validate --url=https://alittihad01.github.io/pptq-al-ittihad-malakke-Belawa/bank-mini.html
