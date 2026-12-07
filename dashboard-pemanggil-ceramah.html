@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6d28d9">
+<title>Dashboard Pemanggilan Penceramah | BANK MSA AL-ITTIHAD</title>
+<style>
+:root{--purple:#6d28d9;--dark:#4c1d95;--gold:#d6b45d;--bg:#f7f5fc;--ink:#29243a;--muted:#71677f;--line:#e9ddfb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
+header{background:linear-gradient(120deg,#4c1d95,#7e22ce);color:white;padding:24px 18px}
+.head{max-width:1400px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+h1{font-size:24px;margin:0;color:white}.sub{color:#ede9fe;margin-top:6px}
+main{max-width:1400px;margin:22px auto;padding:0 16px 40px}
+button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--purple);color:white;text-decoration:none;font-weight:700;cursor:pointer;display:inline-block}
+button.light,.btn.light{background:#ede9fe;color:var(--dark)}button.gold{background:var(--gold);color:#3b2860}
+button:disabled{opacity:.55;cursor:not-allowed}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #3b076408}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stat{background:#f5f0ff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat strong{display:block;color:var(--purple);font-size:25px;margin-bottom:4px}.stat span{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;border:1px solid #d8cce9;border-radius:8px;padding:10px;background:#fff;color:var(--ink)}
+#search{flex:1;min-width:220px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:1050px}
+th,td{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid #eee;font-size:13px}
+th{background:#f5f0ff;color:#5b21b6;position:sticky;top:0}
+td small{color:var(--muted)}.contact{color:var(--purple);font-weight:700;text-decoration:none}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e}
+.status.dikonfirmasi{background:#dbeafe;color:#1d4ed8}.status.selesai{background:#dcfce7;color:#166534}.status.ditolak{background:#fee2e2;color:#991b1b}
+.rowedit{display:grid;gap:7px;min-width:170px}.rowedit textarea{min-height:58px;resize:vertical;font-size:12px}
+.muted{color:var(--muted)}#message{white-space:pre-wrap;margin:10px 0;font-size:13px}
+.ok{color:#15803d}.err{color:#b42318}.empty{text-align:center;padding:25px;color:var(--muted)}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:20px}}
+@media print{header .no-print,.no-print,.toolbar,.rowedit button{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}main{max-width:none;margin:0;padding:0}.tablewrap{overflow:visible}table{min-width:0}th,td{font-size:10px;padding:6px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>🎙️ DASHBOARD PEMANGGILAN PENCERAMAH</h1><div class="sub">Gurutta Muhammad Sabir Alimuddin, S.HI., SE., M.Pd. · BANK MSA AL-ITTIHAD</div></div><div class="toolbar no-print"><a class="btn light" href="pemanggil-ceramah.html">Halaman Formulir</a><button class="gold" id="refresh">↻ Muat Ulang</button><button class="light" id="print">Cetak Laporan</button><button id="logout">Keluar</button></div></div></header>
+<main>
+<section class="card"><div id="message">Memeriksa sesi administrator...</div><div class="muted" id="adminInfo"></div></section>
+<section class="stats" aria-label="Ringkasan permintaan">
+<div class="stat"><strong id="total">—</strong><span>Total permintaan</span></div>
+<div class="stat"><strong id="menunggu">—</strong><span>Menunggu konfirmasi</span></div>
+<div class="stat"><strong id="dikonfirmasi">—</strong><span>Terjadwal / dikonfirmasi</span></div>
+<div class="stat"><strong id="selesai">—</strong><span>Selesai</span></div>
+<div class="stat"><strong id="ditolak">—</strong><span>Ditolak / batal</span></div>
+</section>
+<section class="card">
+<h2 style="color:#5b21b6;margin-top:0">Daftar Permintaan Ceramah</h2>
+<div class="toolbar no-print"><input id="search" type="search" placeholder="Cari nama, WhatsApp, kegiatan, atau lokasi..."><select id="filter"><option value="">Semua status</option><option value="menunggu">Menunggu</option><option value="dikonfirmasi">Dikonfirmasi / Terjadwal</option><option value="selesai">Selesai</option><option value="ditolak">Ditolak / Dibatalkan</option></select><button class="light" id="clear">Bersihkan filter</button></div>
+<p class="muted">Data permintaan dari formulir online. Perubahan status dan catatan admin disimpan ke database.</p>
+<div class="tablewrap"><table><thead><tr><th>Masuk</th><th>Nama pemohon & kontak</th><th>Jenis kegiatan</th><th>Jadwal acara</th><th>Lokasi</th><th>Tema / catatan pemohon</th><th>Status & catatan admin</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Memuat data...</td></tr></tbody></table></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const $=id=>document.getElementById(id);let allRows=[];
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const waNumber=v=>{let n=String(v??"").replace(/\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);else if(n.startsWith("8"))n="62"+n;return n;};
+function say(t,kind=""){ $("message").className=kind; $("message").textContent=t; }
+function fmtDate(v,withTime=false){if(!v)return "—";const d=new Date(v+(String(v).length===10?"T00:00:00":""));return d.toLocaleString("id-ID",withTime?{dateStyle:"short",timeStyle:"short"}:{dateStyle:"long"});}
+async function verifyAdmin(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!session){location.replace("admin.html");return false;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("nama_lengkap,role").eq("id",session.user.id).maybeSingle();
+ if(profileError)throw profileError;
+ if(profile?.role!=="admin"){await db.auth.signOut();say("Akses ditolak. Dashboard ini khusus akun administrator.","err");return false;}
+ $("adminInfo").textContent="Administrator: "+(profile.nama_lengkap||session.user.email||"Admin");
+ return true;
+}
+function render(){
+ const term=$("search").value.trim().toLowerCase(),status=$("filter").value;
+ const list=allRows.filter(r=>{
+  const hay=[r.nama_pemohon,r.no_hp,r.email,r.nama_instansi,r.jenis_acara,r.lokasi_acara,r.tema_ceramah,r.catatan].join(" ").toLowerCase();
+  return (!term||hay.includes(term))&&(!status||r.status===status);
+ });
+ $("rows").innerHTML=list.map(r=>{
+  const detail=[r.tema_ceramah?"Tema: "+r.tema_ceramah:"",r.catatan?"Catatan pemohon: "+r.catatan:""].filter(Boolean).join("\n");
+  return '<tr><td>'+safe(fmtDate(r.created_at,true))+'</td>'+
+  '<td><b>'+safe(r.nama_pemohon)+'</b>'+(r.nama_instansi?'<br>'+safe(r.nama_instansi):'')+'<br><a class="contact" href="https://wa.me/'+safe(waNumber(r.no_hp))+'" target="_blank" rel="noopener">WhatsApp: '+safe(r.no_hp)+'</a>'+(r.email?'<br><small>'+safe(r.email)+'</small>':'')+'</td>'+
+  '<td>'+safe(r.jenis_acara)+'</td><td><b>'+safe(fmtDate(r.tanggal_acara))+'</b>'+(r.waktu_acara?'<br>'+safe(r.waktu_acara):'')+'</td>'+
+  '<td>'+safe(r.lokasi_acara)+'</td><td style="white-space:pre-line">'+safe(detail||"—")+'</td>'+
+  '<td><div class="rowedit"><span class="status '+safe(r.status)+'">'+safe(r.status)+'</span><select class="statusInput" data-id="'+safe(r.id)+'"><option value="menunggu" '+(r.status==="menunggu"?"selected":"")+'>Menunggu</option><option value="dikonfirmasi" '+(r.status==="dikonfirmasi"?"selected":"")+'>Dikonfirmasi / Terjadwal</option><option value="selesai" '+(r.status==="selesai"?"selected":"")+'>Selesai</option><option value="ditolak" '+(r.status==="ditolak"?"selected":"")+'>Ditolak / Dibatalkan</option></select><textarea class="noteInput" data-id="'+safe(r.id)+'" maxlength="1000" placeholder="Catatan admin (opsional)">'+safe(r.catatan_admin||"")+'</textarea><button class="save" data-id="'+safe(r.id)+'">Simpan</button></div></td></tr>';
+ }).join("")||'<tr><td colspan="7" class="empty">Tidak ada permintaan yang sesuai.</td></tr>';
+ document.querySelectorAll(".save").forEach(b=>b.addEventListener("click",saveRow));
+}
+async function loadData(){
+ $("refresh").disabled=true;say("Memuat permintaan ceramah...");
+ try{
+  const {data,error}=await db.from("permintaan_ceramah").select("id,created_at,nama_pemohon,no_hp,email,nama_instansi,jenis_acara,tanggal_acara,waktu_acara,lokasi_acara,tema_ceramah,catatan,status,catatan_admin").order("created_at",{ascending:false}).limit(1000);
+  if(error)throw error;allRows=data||[];
+  const c={menunggu:0,dikonfirmasi:0,selesai:0,ditolak:0};allRows.forEach(r=>{if(c[r.status]!==undefined)c[r.status]++;});
+  $("total").textContent=allRows.length;$("menunggu").textContent=c.menunggu;$("dikonfirmasi").textContent=c.dikonfirmasi;$("selesai").textContent=c.selesai;$("ditolak").textContent=c.ditolak;
+  render();say("Data berhasil dimuat: "+allRows.length+" permintaan.","ok");
+ }catch(e){console.error(e);say("Data belum dapat dimuat. Pastikan akun admin memiliki akses. "+(e.message||""),"err");}
+ finally{$("refresh").disabled=false;}
+}
+async function saveRow(e){
+ const id=e.currentTarget.dataset.id,sel=document.querySelector('.statusInput[data-id="'+id+'"]'),note=document.querySelector('.noteInput[data-id="'+id+'"]');
+ const btn=e.currentTarget;btn.disabled=true;btn.textContent="Menyimpan...";
+ try{
+  const {data,error}=await db.from("permintaan_ceramah").update({status:sel.value,catatan_admin:note.value.trim()||null,updated_at:new Date().toISOString()}).eq("id",id).select("id").maybeSingle();
+  if(error)throw error;if(!data)throw new Error("Tidak ada data yang berubah. Periksa izin admin.");
+  say("Perubahan berhasil disimpan.","ok");await loadData();
+ }catch(err){console.error(err);say("Gagal menyimpan perubahan: "+(err.message||"Periksa koneksi dan hak akses."),"err");}
+ finally{btn.disabled=false;btn.textContent="Simpan";}
+}
+$("refresh").addEventListener("click",loadData);$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("clear").addEventListener("click",()=>{$("search").value="";$("filter").value="";render();});
+$("print").addEventListener("click",()=>window.print());
+$("logout").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error){say("Tidak berhasil keluar: "+error.message,"err");return;}location.replace("admin.html");});
+(async()=>{try{const ok=await verifyAdmin();if(ok)await loadData();}catch(e){console.error(e);say("Gagal memeriksa akses administrator. Silakan login ulang.","err");}})();
+</script>
+</body></html>
