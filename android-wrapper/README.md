@@ -68,3 +68,12 @@ The expected release artifact is an Android App Bundle (.aab). A successful comm
 - Never test using real customer transactions or change balances during packaging checks.
 - The current web manifest uses SVG icons. Confirm Bubblewrap's generated launcher assets and replace them with proper Android PNG launcher assets if its validation requires PNG.
 - This README is a preparation record, not a completed Android project, AAB, Play Store submission, or approval.
+
+
+## Automation limitation confirmed
+
+The official Bubblewrap CLI currently requires an interactive `init` wizard. It asks the operator to confirm application details and signing-key configuration. There is no supported silent/non-interactive init mode in the CLI at this time. The generated `twa-manifest.json` and Android project are prerequisites for `bubblewrap build`.
+
+The build can be automated after the project and signing key have been created, by supplying the keystore passwords as protected environment variables. Never place those passwords or the keystore in GitHub source files. The official CLI build produces both `app-release-signed.apk` and `app-release-bundle.aab`.
+
+For that reason, this repository does not contain a fabricated signing key, placeholder keystore, or falsely completed Android project. The GitHub Actions preflight workflow checks the PWA source and attempts Bubblewrap's PWA quality validation; it is not an Android signing/build workflow.
