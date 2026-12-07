@@ -1,0 +1,59 @@
+name: BANK MINI MSA - Preflight
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'manifest.json'
+      - 'bank-mini.html'
+      - 'privacy-policy.html'
+      - 'sw.js'
+      - 'icons/**'
+      - '.github/workflows/bank-mini-preflight.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pwa-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate PWA manifest and required files
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          const required = ['name','short_name','start_url','scope','display','icons'];
+          for (const key of required) {
+            if (!m[key]) throw new Error('Manifest field missing: ' + key);
+          }
+          if (m.name !== 'BANK MINI MSA AL-ITTIHAD') throw new Error('Unexpected app name');
+          if (m.start_url !== '/pptq-al-ittihad-malakke-Belawa/bank-mini.html') throw new Error('Unexpected start_url');
+          if (m.scope !== '/pptq-al-ittihad-malakke-Belawa/') throw new Error('Unexpected scope');
+          if (!Array.isArray(m.icons) || m.icons.length < 2) throw new Error('At least two icons are required');
+          for (const icon of m.icons) {
+            const local = '.' + icon.src;
+            if (!fs.existsSync(local)) throw new Error('Icon file missing: ' + local);
+            if (!icon.sizes || !icon.type) throw new Error('Icon metadata missing: ' + icon.src);
+          }
+          for (const f of ['bank-mini.html','privacy-policy.html','sw.js']) {
+            if (!fs.existsSync(f)) throw new Error('Required file missing: ' + f);
+          }
+          const html = fs.readFileSync('bank-mini.html','utf8');
+          if (!html.includes('privacy-policy.html')) throw new Error('Privacy policy link missing from app landing page');
+          console.log('PWA manifest and required local files: PASS');
+          console.log('Note: this checks repository files only; it does not validate live deployment or Play policy compliance.');
+          NODE
+
+      - name: Check published website endpoints
+        run: |
+          set -e
+          BASE="https://alittihad01.github.io/pptq-al-ittihad-malakke-Belawa"
+          for path in bank-mini.html manifest.json privacy-policy.html sw.js icons/icon-192.svg icons/icon-512.svg; do
+            code=$(curl -L -sS -o /dev/null -w "%{http_code}" "$BASE/$path")
+            echo "$code $path"
+            test "$code" = "200"
+          done
