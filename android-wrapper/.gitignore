@@ -1,0 +1,4 @@
+# Private Android signing material - never commit
+*.keystore
+*.jks
+RAHASIA-SIGNING-KEY.txt
