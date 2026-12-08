@@ -77,3 +77,18 @@ The official Bubblewrap CLI currently requires an interactive `init` wizard. It 
 The build can be automated after the project and signing key have been created, by supplying the keystore passwords as protected environment variables. Never place those passwords or the keystore in GitHub source files. The official CLI build produces both `app-release-signed.apk` and `app-release-bundle.aab`.
 
 For that reason, this repository does not contain a fabricated signing key, placeholder keystore, or falsely completed Android project. The GitHub Actions preflight workflow checks the PWA source and attempts Bubblewrap's PWA quality validation; it is not an Android signing/build workflow.
+
+
+## Windows helper prepared
+
+A prefilled TWA configuration is available in `twa-manifest.json`. The helper `BUILD-ANDROID.bat` runs Bubblewrap's non-interactive `update` step (using the prepared manifest) and then `build`. This avoids the interactive `init` wizard while retaining the same generated-project workflow.
+
+Before running it:
+1. Install Android SDK Command-line Tools (latest) through Android Studio > SDK Manager > SDK Tools.
+2. Put the private file `bank-mini-msa-release.keystore` in this `android-wrapper` folder. It is ignored by Git and must never be committed.
+3. Open Command Prompt and run `BUILD-ANDROID.bat` from this folder.
+4. Enter the signing password only into Bubblewrap's local prompt. Do not paste it into chat or GitHub.
+
+The script expects Temurin JDK 17 at the previously verified Windows path and Android SDK at the standard user SDK path. If your installation differs, the script needs its paths adjusted. The expected output is `app-release-bundle.aab`; check that the file actually exists before treating the build as complete.
+
+The manifest uses the current PWA host, start URL, app ID `id.msa.bankmini`, and the existing 512px SVG app icon. The SVG icon must still pass Bubblewrap's icon validation during project generation/build; if it does not, replace it with a PNG of at least 512x512 pixels and update `iconUrl`.
