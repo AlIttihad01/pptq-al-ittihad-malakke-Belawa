@@ -83,7 +83,7 @@ jobs:
         run: |
           set -e
           BASE="https://alittihad01.github.io/pptq-al-ittihad-malakke-Belawa"
-          for path in bank-mini.html manifest.json privacy-policy.html sw.js icons/icon-192.svg icons/icon-512.svg; do
+          for path in bank-mini.html manifest.json privacy-policy.html sw.js icons/icon-192.svg icons/icon-512.svg .well-known/assetlinks.json; do
             code=$(curl -L -sS -o /dev/null -w "%{http_code}" "$BASE/$path")
             echo "$code $path"
             test "$code" = "200"
