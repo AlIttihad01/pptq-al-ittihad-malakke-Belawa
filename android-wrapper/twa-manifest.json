@@ -1,0 +1,26 @@
+{
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "backgroundColor": "#f5f8f4",
+  "display": "standalone",
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": true,
+  "fallbackType": "customtabs",
+  "host": "alittihad01.github.io",
+  "iconUrl": "https://alittihad01.github.io/pptq-al-ittihad-malakke-Belawa/icons/icon-512.svg",
+  "launcherName": "BANK MINI MSA",
+  "name": "BANK MINI MSA AL-ITTIHAD",
+  "navigationColor": "#075333",
+  "navigationColorDark": "#075333",
+  "orientation": "portrait",
+  "packageId": "id.msa.bankmini",
+  "signingKey": {
+    "path": "./bank-mini-msa-release.keystore",
+    "alias": "bank-mini-msa"
+  },
+  "splashScreenFadeOutDuration": 300,
+  "startUrl": "/pptq-al-ittihad-malakke-Belawa/bank-mini.html",
+  "themeColor": "#075333",
+  "themeColorDark": "#075333",
+  "webManifestUrl": "https://alittihad01.github.io/pptq-al-ittihad-malakke-Belawa/manifest.json"
+}
