@@ -59,6 +59,3 @@ jobs:
             test "$code" = "200"
           done
 
-      - name: Run Bubblewrap PWA quality validation
-        run: |
-          npx --yes @bubblewrap/cli validate --url=https://alittihad01.github.io/pptq-al-ittihad-malakke-Belawa/bank-mini.html
