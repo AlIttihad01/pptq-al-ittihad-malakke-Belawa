@@ -37,13 +37,13 @@ if errorlevel 1 goto failed
 
 echo.
 echo Membuat proyek Android dari twa-manifest.json...
-call bubblewrap update --manifest="%~dp0twa-manifest.json" --skipVersionUpgrade
+call bubblewrap update --manifest="%~dp0" --skipVersionUpgrade
 if errorlevel 1 goto failed
 
 echo.
 echo Membuat APK dan AAB bertanda tangan...
 echo Bubblewrap akan meminta password signing key bila belum tersedia.
-call bubblewrap build --manifest="%~dp0twa-manifest.json" --signingKeyPath="%~dp0bank-mini-msa-release.keystore" --signingKeyAlias="bank-mini-msa"
+call bubblewrap build --manifest="%~dp0" --signingKeyPath="%~dp0bank-mini-msa-release.keystore" --signingKeyAlias="bank-mini-msa"
 if errorlevel 1 goto failed
 
 echo.
