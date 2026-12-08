@@ -92,3 +92,10 @@ Before running it:
 The script expects Temurin JDK 17 at the previously verified Windows path and Android SDK at the standard user SDK path. If your installation differs, the script needs its paths adjusted. The expected output is `app-release-bundle.aab`; check that the file actually exists before treating the build as complete.
 
 The manifest uses the current PWA host, start URL, app ID `id.msa.bankmini`, and the existing 512px SVG app icon. The SVG icon must still pass Bubblewrap's icon validation during project generation/build; if it does not, replace it with a PNG of at least 512x512 pixels and update `iconUrl`.
+
+
+### Corrected Bubblewrap command paths
+
+Bubblewrap's `--manifest` option for both `update` and `build` expects the **directory containing** `twa-manifest.json`, not the JSON file path. The Windows helper now passes the `android-wrapper` directory. This matches the current Bubblewrap CLI reference.
+
+The helper first runs `bubblewrap update` to generate the Android project from the prepared TWA manifest, then runs `bubblewrap build`. Bubblewrap will request the keystore and key passwords locally. Do not put those values in this repository or send them in chat.
