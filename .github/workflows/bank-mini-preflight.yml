@@ -8,6 +8,7 @@ on:
       - 'privacy-policy.html'
       - 'sw.js'
       - 'icons/**'
+      - 'android-wrapper/**'
       - '.github/workflows/bank-mini-preflight.yml'
   workflow_dispatch:
 
@@ -47,6 +48,35 @@ jobs:
           const html = fs.readFileSync('bank-mini.html','utf8');
           if (!html.includes('privacy-policy.html')) throw new Error('Privacy policy link missing from app landing page');
           console.log('PWA manifest and required local files: PASS');
+          NODE
+
+      - name: Validate Android wrapper configuration
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const p = 'android-wrapper/twa-manifest.json';
+          const m = JSON.parse(fs.readFileSync(p, 'utf8'));
+          const expected = {
+            packageId: 'id.msa.bankmini',
+            host: 'alittihad01.github.io',
+            startUrl: '/pptq-al-ittihad-malakke-Belawa/bank-mini.html',
+            name: 'BANK MINI MSA AL-ITTIHAD'
+          };
+          for (const [key, value] of Object.entries(expected)) {
+            if (m[key] !== value) throw new Error(key + ': unexpected value');
+          }
+          if (!m.signingKey?.path || !m.signingKey?.alias) {
+            throw new Error('Signing configuration missing');
+          }
+          const url = new URL(m.iconUrl);
+          if (url.hostname !== expected.host) throw new Error('Icon host mismatch');
+          const prefix = '/pptq-al-ittihad-malakke-Belawa/';
+          if (!url.pathname.startsWith(prefix)) throw new Error('Icon path outside app');
+          const localIcon = url.pathname.slice(prefix.length);
+          if (!fs.existsSync(localIcon)) throw new Error('Android icon missing: ' + localIcon);
+          if (!fs.existsSync('android-wrapper/BUILD-ANDROID.bat')) throw new Error('Build helper missing');
+          if (!fs.existsSync('android-wrapper/CEK-ANDROID.bat')) throw new Error('Check helper missing');
+          console.log('Android wrapper configuration: PASS (not an AAB build)');
           NODE
 
       - name: Check published website endpoints
