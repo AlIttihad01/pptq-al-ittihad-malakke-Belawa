@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "id.msa.bankmini",
+      "sha256_cert_fingerprints": [
+        "51:06:29:C5:5F:EC:39:93:7A:04:3E:EF:45:EE:26:73:AB:EF:03:38:71:BB:77:6A:AD:2E:98:0A:01:EC:0C:2C"
+      ]
+    }
+  }
+]
