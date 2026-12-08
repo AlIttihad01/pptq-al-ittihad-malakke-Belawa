@@ -36,7 +36,7 @@ jobs:
           if (!Array.isArray(m.icons) || m.icons.length < 2) throw new Error('At least two icons are required');
           for (const icon of m.icons) {
             const prefix = '/pptq-al-ittihad-malakke-Belawa/';
-            const relativePath = icon.src.startsWith(prefix) ? icon.src.slice(prefix.length) : icon.src.replace(/^\\/+/, '');
+            const relativePath = icon.src.startsWith(prefix) ? icon.src.slice(prefix.length) : (icon.src.startsWith('/') ? icon.src.slice(1) : icon.src);
             const local = './' + relativePath;
             if (!fs.existsSync(local)) throw new Error('Icon file missing: ' + local);
             if (!icon.sizes || !icon.type) throw new Error('Icon metadata missing: ' + icon.src);
