@@ -8,7 +8,7 @@ set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
 set "PATH=%JAVA_HOME%\bin;%ANDROID_HOME%\platform-tools;%PATH%"
 
 echo ==========================================
-echo BANK MINI MSA - PEMERIKSAAN ANDROID v2
+echo BANK MINI MSA - PEMERIKSAAN ANDROID v3
 echo ==========================================
 echo.
 
@@ -45,6 +45,8 @@ echo [OK] Android SDK Command-line Tools ditemukan.
 echo.
 echo Versi Java:
 java -version
+if errorlevel 1 goto failed
+
 echo.
 echo Versi Android SDK Manager:
 call "%ANDROID_HOME%\cmdline-tools\latest\bin\sdkmanager.bat" --version
@@ -60,15 +62,18 @@ if errorlevel 1 goto failed
 echo.
 echo Menjalankan pemeriksaan Bubblewrap...
 call bubblewrap doctor
+if errorlevel 1 goto failed
+
 echo.
-echo PEMERIKSAAN SELESAI.
-echo Jika ada baris ERROR, foto layar dan kirim untuk diperiksa.
-echo Jangan jalankan BUILD-ANDROID sebelum semua error JDK/SDK selesai.
+echo [BERHASIL] Pemeriksaan JDK, SDK, dan Bubblewrap lulus.
+echo Berikutnya: pastikan signing key permanen tersedia sebelum BUILD-ANDROID.
 pause
 exit /b 0
 
 :failed
 echo.
-echo [GAGAL] Pemeriksaan tidak selesai. Foto pesan di atas.
+echo [GAGAL] Pemeriksaan tidak lulus atau tidak selesai.
+echo Jangan jalankan BUILD-ANDROID sebelum error diperbaiki.
+echo Foto pesan di atas untuk dianalisis.
 pause
 exit /b 1
