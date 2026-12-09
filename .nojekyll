@@ -1,0 +1,1 @@
+# Disable Jekyll processing so hidden paths such as .well-known/assetlinks.json are published by GitHub Pages.
