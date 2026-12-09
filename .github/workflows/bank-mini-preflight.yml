@@ -8,6 +8,8 @@ on:
       - 'privacy-policy.html'
       - 'sw.js'
       - 'icons/**'
+      - '.well-known/**'
+      - '.nojekyll'
       - 'android-wrapper/**'
       - '.github/workflows/bank-mini-preflight.yml'
   workflow_dispatch:
