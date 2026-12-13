@@ -232,19 +232,38 @@ function renderAccounts(){
 }
 el("cari").addEventListener("input",renderAccounts);el("filterProduk").addEventListener("change",renderAccounts);el("filterKelompok").addEventListener("change",renderAccounts);
 el("formRekening").addEventListener("submit",async e=>{
- e.preventDefault();const btn=el("btnBuatRekening");btn.disabled=true;
- const group=el("kelompok").value,product=products.find(p=>String(p.id)===el("produk").value);
- const sid=group==="santri"?(el("santri").value||null):null;
- if(!product||!product.aktif){el("rekeningMsg").textContent="Pilih produk tabungan yang aktif.";btn.disabled=false;return;}
- if(group==="santri"&&!sid){el("rekeningMsg").textContent="Pilih data santri terlebih dahulu.";btn.disabled=false;return;}
- const payload={kelompok:group,nama_pemilik:el("nama").value.trim(),owner_user_id:el("ownerUid").value.trim()||null,santri_id:sid,jenis_tabungan_id:product.id};
- const {data,error}=await db.from("bank_rekening").insert(payload).select("id").single();
- if(error){el("rekeningMsg").textContent="Gagal membuka rekening: "+error.message;btn.disabled=false;return;}
- const nomor=product.prefix_rekening+"-"+String(data.id).padStart(6,"0");
- const {error:upError}=await db.from("bank_rekening").update({nomor_rekening:nomor}).eq("id",data.id);
- if(upError){el("rekeningMsg").textContent="Rekening tercatat tetapi nomor rekening gagal disimpan: "+upError.message;btn.disabled=false;return;}
- el("rekeningMsg").textContent="Rekening berhasil dibuka. Nomor rekening: "+nomor;el("rekeningMsg").className="msg ok";
- e.target.reset();el("santriWrap").hidden=true;el("nama").readOnly=false;await muatSemua();btn.disabled=false;
+ e.preventDefault();
+ const btn=el("btnBuatRekening"),msg=el("rekeningMsg");
+ btn.disabled=true;msg.className="msg";msg.textContent="Memeriksa data rekening...";
+ try{
+  const group=el("kelompok").value,product=products.find(p=>String(p.id)===el("produk").value);
+  const nama=el("nama").value.trim(),sid=group==="santri"?(el("santri").value||null):null;
+  const kelompokValid=["orang_tua","pembina","pengurus","santri","lembaga","lainnya"];
+  if(!kelompokValid.includes(group)){msg.textContent="Pilih kelompok nasabah yang benar.";return;}
+  if(!nama){msg.textContent="Nama pemilik rekening wajib diisi.";return;}
+  if(!product||!product.aktif){msg.textContent="Pilih produk tabungan yang aktif.";return;}
+  if(group==="santri"&&!sid){msg.textContent="Pilih data santri terlebih dahulu.";return;}
+  const payload={kelompok:group,nama_pemilik:nama,owner_user_id:el("ownerUid").value.trim()||null,santri_id:sid,jenis_tabungan_id:product.id};
+  msg.textContent="Menyimpan data rekening ke database...";
+  const {data,error}=await db.from("bank_rekening").insert(payload).select("id,kelompok,nama_pemilik").single();
+  if(error){msg.textContent="Gagal menyimpan rekening: "+error.message;return;}
+  const nomor=product.prefix_rekening+"-"+String(data.id).padStart(6,"0");
+  const {data:updated,error:upError}=await db.from("bank_rekening").update({nomor_rekening:nomor}).eq("id",data.id).select("id,nomor_rekening,kelompok,nama_pemilik").single();
+  if(upError||!updated){
+   msg.textContent="Data rekening sudah masuk, tetapi nomor rekening belum berhasil disimpan. "+(upError?.message||"Silakan hubungi admin.");
+   await muatSemua();return;
+  }
+  if(updated.kelompok!==group||updated.nama_pemilik!==nama){
+   msg.textContent="Peringatan: data tersimpan, tetapi hasil pembacaan tidak sama dengan input. Periksa daftar rekening.";
+   await muatSemua();return;
+  }
+  msg.textContent="Berhasil tersimpan di database. "+updated.nama_pemilik+" ("+({orang_tua:"Orang Tua Santri",pembina:"Guru / Pembina",pengurus:"Pengurus",santri:"Santri",lembaga:"Lembaga",lainnya:"Lainnya (DLL)"}[updated.kelompok])+") • No. Rekening: "+updated.nomor_rekening;
+  msg.className="msg ok";
+  e.target.reset();el("santriWrap").hidden=true;el("nama").readOnly=false;
+  await muatSemua();
+ }catch(err){
+  msg.textContent="Terjadi kendala saat menyimpan: "+(err?.message||String(err));
+ }finally{btn.disabled=false;}
 });
 el("formTransaksi").addEventListener("submit",async e=>{
  e.preventDefault();const btn=el("btnSimpanTransaksi");btn.disabled=true;el("transaksiMsg").textContent="Menyimpan transaksi...";
