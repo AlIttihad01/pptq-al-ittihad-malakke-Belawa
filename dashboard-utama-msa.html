@@ -232,7 +232,8 @@ async function loadTopupAdmin(){
  finally{topupLoading=false;el('topupRefresh').disabled=false;}
 }
 el('topupRefresh').addEventListener('click',loadTopupAdmin);
-\nel("refresh").addEventListener("click",loadDashboard);
+
+el("refresh").addEventListener("click",loadDashboard);
 el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="admin.html";});
 loadDashboard().catch(e=>{console.error(e);el("status").textContent="Dashboard gagal dimuat: "+(e.message||e);});
 loadTopupAdmin();
