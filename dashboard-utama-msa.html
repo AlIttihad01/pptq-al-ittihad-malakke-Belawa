@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bank-mini-build" content="20261213-fix5">
+<meta name="bank-mini-build" content="20261213-fix6">
 <title>Dashboard Utama | BANK MINI MSA AL-ITTIHAD</title>
 <style>
 :root{--green:#075333;--green2:#0b7650;--gold:#d6b45d;--bg:#f3f6f4;--ink:#172b22;--muted:#6b7b72;--line:#e2e9e4}
@@ -49,6 +49,7 @@ button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--green2
   <a href="#modul">▣ Modul Bank</a>
   <a href="dashboard-bank-admin.html">▤ Rekening & Tabungan</a>
   <a href="#verifikasi-topup">▧ Verifikasi Top Up Anak</a>
+  <a href="#verifikasi-orang-tua">✓ Verifikasi Orang Tua</a>
   <a href="dashboard-admin-msa.html">◈ Pembiayaan</a>
   <a href="#aktivitas">◷ Aktivitas Terbaru</a>
   <a href="#laporan">▥ Laporan</a>
@@ -100,7 +101,15 @@ button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--green2
   <h3 style="color:#174a34">Menunggu Verifikasi</h3><div id="topupPending">Memuat...</div>
   <h3 style="color:#174a34;margin-top:22px">Riwayat Top Up Terbaru</h3><div id="topupHistory">Memuat...</div>
  </section>
-\n <section id="aktivitas" class="section card">
+
+ <section id="verifikasi-orang-tua" class="section card">
+  <h2>Verifikasi Pendaftaran Orang Tua</h2>
+  <p class="muted">Periksa nama, nomor HP, dan email. Pilih nama santri yang benar sebelum menyetujui agar akun orang tua terhubung ke rekening anak.</p>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin:12px 0"><button id="parentRefresh" type="button">↻ Perbarui Pendaftaran</button><span id="parentStatus" style="align-self:center;color:#6b7b72;font-size:13px">Memuat pendaftaran...</span></div>
+  <h3 style="color:#174a34">Menunggu Verifikasi</h3><div id="parentPending">Memuat...</div>
+  <h3 style="color:#174a34;margin-top:22px">Riwayat Pendaftaran</h3><div id="parentHistory">Memuat...</div>
+ </section>
+ <section id="aktivitas" class="section card">
   <h2>Aktivitas Transaksi Terbaru</h2>
   <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Rekening</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="aktivitasRows"><tr><td colspan="5">Memuat transaksi…</td></tr></tbody></table></div>
  </section>
@@ -231,6 +240,49 @@ async function loadTopupAdmin(){
  }catch(e){el('topupStatus').textContent='Gagal memuat data: '+e.message;el('topupPending').textContent='Periksa koneksi dan hak akses database, lalu coba perbarui.';}
  finally{topupLoading=false;el('topupRefresh').disabled=false;}
 }
+
+function parentText(tag,txt){const n=document.createElement(tag);n.textContent=txt;return n;}
+let parentLoading=false;
+async function loadParentAdmin(){
+ if(parentLoading)return;parentLoading=true;el('parentRefresh').disabled=true;el('parentStatus').textContent='Mengambil pendaftaran orang tua...';
+ try{
+  const [reqRes,santriRes]=await Promise.all([
+   db.from('pendaftaran_orang_tua').select('id,user_id,nama_orang_tua,no_hp,email,status,created_at').order('created_at',{ascending:false}).limit(100),
+   db.from('santri').select('id,nis,nama_lengkap,kelas,status').eq('status','aktif').order('nama_lengkap')
+  ]);
+  if(reqRes.error)throw reqRes.error;if(santriRes.error)throw santriRes.error;
+  const rows=reqRes.data||[],santri=santriRes.data||[];
+  const pending=el('parentPending'),history=el('parentHistory');pending.replaceChildren();history.replaceChildren();
+  const waiting=rows.filter(x=>x.status==='menunggu');
+  if(!waiting.length)pending.textContent='Tidak ada pendaftaran yang menunggu verifikasi.';
+  waiting.forEach(x=>{
+   const card=document.createElement('article');card.style.cssText='border:1px solid #e2e9e4;border-radius:10px;padding:14px;margin:10px 0;background:#fff';
+   card.append(parentText('b',x.nama_orang_tua||'Nama belum diisi'));
+   card.append(parentText('p','No. HP: '+(x.no_hp||'-')+' • Email: '+(x.email||'-')));
+   card.append(parentText('small','Tanggal daftar: '+new Date(x.created_at).toLocaleString('id-ID')));
+   const label=parentText('label','Pilih anak / santri yang akan dihubungkan:');label.style.cssText='display:block;margin:12px 0 6px;font-weight:bold';card.append(label);
+   const select=document.createElement('select');select.style.cssText='width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px';
+   const empty=document.createElement('option');empty.value='';empty.textContent='-- Pilih nama santri --';select.append(empty);
+   santri.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.nama_lengkap+' • '+s.kelas+' • NIS '+s.nis;select.append(o);});card.append(select);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
+   const yes=parentText('button','Setujui & Hubungkan Anak');yes.type='button';yes.onclick=async()=>{
+    if(!select.value){alert('Pilih nama santri terlebih dahulu.');return;}
+    if(!confirm('Setujui akun '+x.nama_orang_tua+' dan hubungkan dengan '+select.options[select.selectedIndex].text+'?'))return;
+    yes.disabled=true;try{const {data,error}=await db.rpc('setujui_pendaftaran_orang_tua',{p_pendaftaran_id:x.id,p_santri_id:Number(select.value)});if(error)throw error;alert(data||'Pendaftaran disetujui.');await loadParentAdmin();}catch(e){alert('Gagal menyetujui: '+e.message);yes.disabled=false;}
+   };
+   const no=parentText('button','Tolak Pendaftaran');no.type='button';no.className='secondary';no.onclick=async()=>{
+    if(!confirm('Tolak pendaftaran akun '+x.nama_orang_tua+'?'))return;no.disabled=true;try{const {data,error}=await db.rpc('tolak_pendaftaran_orang_tua',{p_pendaftaran_id:x.id});if(error)throw error;alert(data||'Pendaftaran ditolak.');await loadParentAdmin();}catch(e){alert('Gagal menolak: '+e.message);no.disabled=false;}
+   };
+   actions.append(yes,no);card.append(actions);pending.append(card);
+  });
+  if(!rows.length)history.textContent='Belum ada riwayat pendaftaran.';
+  rows.forEach(x=>{const item=document.createElement('article');item.style.cssText='border-bottom:1px solid #e2e9e4;padding:10px 2px';item.append(parentText('b',x.nama_orang_tua||'Nama belum diisi'));item.append(parentText('p',(x.email||'-')+' • '+(x.no_hp||'-')+' • Status: '+x.status+' • '+new Date(x.created_at).toLocaleDateString('id-ID')));history.append(item);});
+  el('parentStatus').textContent='Diperbarui '+new Date().toLocaleString('id-ID')+' • '+waiting.length+' pendaftaran menunggu.';
+ }catch(e){el('parentStatus').textContent='Gagal memuat: '+e.message;el('parentPending').textContent='Periksa hak akses database, lalu coba perbarui.';}
+ finally{parentLoading=false;el('parentRefresh').disabled=false;}
+}
+el('parentRefresh').addEventListener('click',loadParentAdmin);
+
 el('topupRefresh').addEventListener('click',loadTopupAdmin);
 
 el("refresh").addEventListener("click",loadDashboard);
