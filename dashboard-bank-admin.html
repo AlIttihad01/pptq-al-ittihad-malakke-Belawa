@@ -55,12 +55,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
  <form id="formRekening">
   <div class="grid">
    <div><label>Produk Tabungan</label><select id="produk" required></select></div>
-   <div><label>Kelompok Nasabah</label><select id="kelompok" required><option value="orang_tua">Orang Tua Santri</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option></select></div>
+   <div><label>Kelompok Nasabah</label><select id="kelompok" required><option value="orang_tua">Orang Tua Santri</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option><option value="lembaga">Lembaga</option><option value="lainnya">Lainnya (DLL)</option></select></div>
   </div>
   <label>Nama Pemilik Rekening</label><input id="nama" required maxlength="150" placeholder="Nama lengkap nasabah">
   <div id="santriWrap" hidden><label>Pilih Data Santri</label><select id="santri"><option value="">Pilih santri</option></select></div>
   <label>User ID Supabase Pemilik (opsional)</label><input id="ownerUid" placeholder="UUID akun pemilik jika sudah terdaftar">
-  <p class="muted">Untuk rekening santri, pilih data santri. Untuk orang tua, guru, dan pengurus, isi User ID bila rekening ingin dihubungkan ke akun login.</p>
+  <p class="muted">Untuk rekening santri, pilih data santri. Untuk orang tua, guru, pengurus, lembaga, dan nasabah lainnya, isi User ID bila rekening ingin dihubungkan ke akun login.</p>
   <button type="submit" id="btnBuatRekening">BUKA REKENING</button>
  </form>
  <p id="rekeningMsg" class="msg" role="status"></p>
@@ -82,7 +82,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </section>
 
 <section class="card">
- <div class="section-title"><h2>Daftar Rekening Nasabah</h2><div class="actions no-print"><input id="cari" placeholder="Cari nama / nomor rekening" style="width:220px;margin:0"><select id="filterProduk" style="width:190px;margin:0"><option value="">Semua Produk</option></select><select id="filterKelompok" style="width:170px;margin:0"><option value="">Semua Nasabah</option><option value="orang_tua">Orang Tua</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option></select></div></div>
+ <div class="section-title"><h2>Daftar Rekening Nasabah</h2><div class="actions no-print"><input id="cari" placeholder="Cari nama / nomor rekening" style="width:220px;margin:0"><select id="filterProduk" style="width:190px;margin:0"><option value="">Semua Produk</option></select><select id="filterKelompok" style="width:190px;margin:0"><option value="">Semua Nasabah</option><option value="orang_tua">Orang Tua Santri</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option><option value="lembaga">Lembaga</option><option value="lainnya">Lainnya (DLL)</option></select></div></div>
  <div class="tablewrap"><table><thead><tr><th>Nomor Rekening</th><th>Produk</th><th>Nama Nasabah</th><th>Kelompok</th><th>Status</th><th>Saldo</th></tr></thead><tbody id="rekeningRows"><tr><td colspan="6">Memuat rekening...</td></tr></tbody></table></div>
  <p class="muted" id="jumlahTampil"></p>
 </section>
@@ -225,7 +225,7 @@ function renderAccounts(){
  const list=accounts.filter(a=>(!prod||String(a.jenis_tabungan_id)===prod)&&(!group||a.kelompok===group)&&(!term||(a.nama_pemilik||"").toLowerCase().includes(term)||(a.nomor_rekening||"").toLowerCase().includes(term)));
  el("rekeningRows").innerHTML=list.map(a=>{
   const p=pm.get(String(a.jenis_tabungan_id));
-  const groupName={orang_tua:"Orang Tua Santri",pembina:"Guru / Pembina",pengurus:"Pengurus",santri:"Santri"}[a.kelompok]||a.kelompok;
+  const groupName={orang_tua:"Orang Tua Santri",pembina:"Guru / Pembina",pengurus:"Pengurus",santri:"Santri",lembaga:"Lembaga",lainnya:"Lainnya (DLL)"}[a.kelompok]||a.kelompok;
   return '<tr><td><strong>'+esc(a.nomor_rekening||"-")+'</strong></td><td>'+esc(p?.kode+" - "+(p?.nama||"Produk tidak diketahui"))+'</td><td>'+esc(a.nama_pemilik)+'</td><td>'+esc(groupName)+'</td><td><span class="pill">'+esc(a.status)+'</span></td><td><strong>'+fmt(bm.get(String(a.id))||0)+'</strong></td></tr>';
  }).join("")||'<tr><td colspan="6">Tidak ada rekening yang sesuai.</td></tr>';
  el("jumlahTampil").textContent="Menampilkan "+list.length+" dari "+accounts.length+" rekening.";
