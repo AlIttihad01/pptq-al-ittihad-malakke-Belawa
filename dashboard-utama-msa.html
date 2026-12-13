@@ -44,7 +44,7 @@ button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--green2
   <a href="dashboard-pemilik-msa.html">◉ Dashboard Pemilik</a>
   <a href="#modul">▣ Modul Bank</a>
   <a href="dashboard-bank-admin.html">▤ Rekening & Tabungan</a>
-  <a href="qris-verifikasi-admin.html">▧ Verifikasi QRIS</a>
+  <a href="#verifikasi-topup">▧ Verifikasi Top Up Anak</a>
   <a href="dashboard-admin-msa.html">◈ Pembiayaan</a>
   <a href="#aktivitas">◷ Aktivitas Terbaru</a>
   <a href="#laporan">▥ Laporan</a>
@@ -81,14 +81,22 @@ button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--green2
    <a class="module" href="dashboard-admin-msa.html"><span class="tag">Tersedia</span><b>Pembayaran Bagi Hasil</b><small>Rekap hak penerima, pembayaran dan sisa yang belum dibayar.</small></a>
    <a class="module" href="dashboard-bank-admin.html"><span class="tag">Tersedia</span><b>Laporan Transaksi</b><small>Riwayat rekening, setoran, penarikan dan cetak laporan.</small></a>
    <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Transfer Antar-Nasabah</b><small>Belum diaktifkan. Perlu alur transfer internal dan pengamanan saldo.</small></div>
-   <a class="module" href="qris-verifikasi-admin.html"><span class="tag">Verifikasi Orang Tua</span><b>Verifikasi Top Up Orang Tua ke Anak</b><small>Lihat nama orang tua, nama anak/santri, rekening tujuan, nominal dan bukti QRIS. Setujui untuk menambah saldo anak atau tolak pengajuan.</small></a>
+   <a class="module" href="#verifikasi-topup"><span class="tag">Di Dashboard Ini</span><b>Verifikasi Top Up Orang Tua ke Anak</b><small>Buka daftar pengajuan langsung di Dashboard Admin, periksa bukti QRIS, lalu setujui atau tolak.</small></a>
    <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Dana Sosial & Zakat</b><small>Menunggu penetapan rekening dana, pencatatan penerimaan dan penyaluran.</small></div>
    <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Manajemen Admin</b><small>Perlu pengaturan jabatan, hak akses dan persetujuan berlapis.</small></div>
    <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Ekspor Excel</b><small>PDF/cetak tersedia pada modul tertentu; ekspor Excel terpadu belum dibuat.</small></div>
    <div class="module"><span class="tag wait">Tahap berikutnya</span><b>Audit & Keamanan</b><small>Perlu log aktivitas khusus untuk tindakan admin dan perubahan data keuangan.</small></div>
   </div>
  </section>
- <section id="aktivitas" class="section card">
+
+ <section id="verifikasi-topup" class="section card">
+  <h2>Verifikasi Top Up Orang Tua ke Anak</h2>
+  <p class="sub">Periksa nama orang tua, nama anak/santri, rekening tujuan, nominal dan bukti pembayaran. Saldo bertambah hanya setelah Admin menyetujui.</p>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin:12px 0"><button id="topupRefresh" type="button">↻ Perbarui Daftar Top Up</button><span id="topupStatus" style="align-self:center;color:#6b7b72;font-size:13px">Memuat pengajuan...</span></div>
+  <h3 style="color:#174a34">Menunggu Verifikasi</h3><div id="topupPending">Memuat...</div>
+  <h3 style="color:#174a34;margin-top:22px">Riwayat Top Up Terbaru</h3><div id="topupHistory">Memuat...</div>
+ </section>
+\n <section id="aktivitas" class="section card">
   <h2>Aktivitas Transaksi Terbaru</h2>
   <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Rekening</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="aktivitasRows"><tr><td colspan="5">Memuat transaksi…</td></tr></tbody></table></div>
  </section>
@@ -157,8 +165,58 @@ async function loadDashboard(){
  else recentRes.data.forEach(t=>{const a=accountMap.get(String(t.rekening_id)),tr=document.createElement("tr");[new Date(t.tanggal).toLocaleString("id-ID"),a?(a.nomor_rekening||"-")+" • "+a.nama_pemilik:"Rekening",t.jenis,rupiah(t.jumlah),t.keterangan||"-"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});recent.append(tr);});
  el("status").textContent="Data diperbarui: "+new Date().toLocaleString("id-ID");
 }
-el("refresh").addEventListener("click",loadDashboard);
+
+function topupText(tag,txt,cls){
+ const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;
+}
+function topupCard(x,actionable){
+ const box=document.createElement('article');box.style.cssText='border:1px solid #e2e9e4;border-radius:10px;padding:14px;margin:10px 0;background:#fff';
+ box.append(topupText('p',rupiah(x.jumlah),'amount'));
+ box.append(topupText('p','Orang tua: '+(x.parentName||'Data orang tua tidak ditemukan')));
+ box.append(topupText('p','Anak / Santri: '+(x.childNames?.join(', ')||x.bank_rekening?.nama_pemilik||'Nama tidak tersedia')));
+ const detail=topupText('p','Rekening: '+(x.bank_rekening?.nomor_rekening||'-')+' • '+(x.bank_rekening?.bank_jenis_tabungan?.nama||'Tabungan')+'\nTanggal: '+new Date(x.dibuat_pada).toLocaleString('id-ID')+' • Status: '+x.status+'\nID: '+x.id);
+ detail.style.cssText='white-space:pre-line;color:#6b7b72;font-size:13px;line-height:1.6';box.append(detail);
+ if(x.proofUrl){const a=topupText('a','Buka Bukti Pembayaran');a.href=x.proofUrl;a.target='_blank';a.rel='noopener';a.style.display='inline-block';a.style.margin='5px 0';box.append(a);}
+ else box.append(topupText('p','Bukti pembayaran tidak dapat dibuka. Jangan setujui sebelum bukti diperiksa.','muted'));
+ if(x.catatan_admin)box.append(topupText('p','Catatan Admin: '+x.catatan_admin,'muted'));
+ if(actionable){
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+  const yes=topupText('button','Setujui & Tambah Saldo');yes.type='button';yes.disabled=!x.proofUrl;
+  yes.onclick=async()=>{if(!confirm('Pastikan dana sudah masuk. Setujui Top Up '+rupiah(x.jumlah)+' untuk '+(x.childNames?.join(', ')||x.bank_rekening?.nama_pemilik||'nasabah')+'?'))return;yes.disabled=true;try{const {data,error}=await db.rpc('approve_bank_qris_topup',{p_request_id:x.id,p_admin_note:null});if(error)throw error;alert('Top Up disetujui. Transaksi setoran tercatat: '+data);await loadTopupAdmin();}catch(e){alert('Gagal menyetujui: '+e.message);yes.disabled=false;}};
+  const no=topupText('button','Tolak','secondary');no.type='button';no.onclick=async()=>{const reason=prompt('Alasan penolakan:');if(!reason?.trim())return;no.disabled=true;try{const {error}=await db.rpc('reject_bank_qris_topup',{p_request_id:x.id,p_admin_note:reason.trim()});if(error)throw error;alert('Pengajuan ditolak.');await loadTopupAdmin();}catch(e){alert('Gagal menolak: '+e.message);no.disabled=false;}};
+  actions.append(yes,no);box.append(actions);
+ }
+ return box;
+}
+let topupLoading=false;
+async function loadTopupAdmin(){
+ if(topupLoading)return;topupLoading=true;el('topupRefresh').disabled=true;el('topupStatus').textContent='Mengambil pengajuan top up...';
+ try{
+  const {data,error}=await db.from('bank_qris_topup_requests').select('id,rekening_id,pemohon_user_id,jumlah,status,bukti_path,catatan_admin,dibuat_pada,bank_rekening(nomor_rekening,nama_pemilik,bank_jenis_tabungan(nama))').order('dibuat_pada',{ascending:false}).limit(50);
+  if(error)throw error;const rows=data||[];
+  const parentIds=[...new Set(rows.map(x=>x.pemohon_user_id).filter(Boolean))];
+  const [parentsRes,linksRes]=await Promise.all([
+   parentIds.length?db.from('orang_tua').select('id,user_id,nama_orang_tua').in('user_id',parentIds):Promise.resolve({data:[],error:null}),
+   db.from('orang_tua_santri').select('orang_tua_id,santri(nama_lengkap)').limit(1000)
+  ]);
+  if(parentsRes.error)throw parentsRes.error;if(linksRes.error)throw linksRes.error;
+  const parentByUser=new Map((parentsRes.data||[]).map(p=>[p.user_id,p]));
+  const parentById=new Map((parentsRes.data||[]).map(p=>[p.id,p]));
+  const childMap=new Map();(linksRes.data||[]).forEach(link=>{const p=parentById.get(link.orang_tua_id);if(!p)return;const a=childMap.get(p.user_id)||[];if(link.santri?.nama_lengkap)a.push(link.santri.nama_lengkap);childMap.set(p.user_id,a);});
+  const enriched=await Promise.all(rows.map(async x=>{const p=parentByUser.get(x.pemohon_user_id);const {data:s,error:e}=await db.storage.from('bank-qris-bukti').createSignedUrl(x.bukti_path,600);return {...x,parentName:p?.nama_orang_tua||null,childNames:childMap.get(x.pemohon_user_id)||[],proofUrl:e?null:s?.signedUrl||null};}));
+  const pending=el('topupPending'),history=el('topupHistory');pending.replaceChildren();history.replaceChildren();
+  const waiting=enriched.filter(x=>x.status==='menunggu');
+  if(!waiting.length)pending.textContent='Tidak ada pengajuan yang menunggu verifikasi.';
+  else waiting.forEach(x=>pending.append(topupCard(x,true)));
+  if(!enriched.length)history.textContent='Belum ada riwayat top up.';
+  else enriched.forEach(x=>history.append(topupCard(x,false)));
+  el('topupStatus').textContent='Diperbarui '+new Date().toLocaleString('id-ID')+' • '+waiting.length+' pengajuan menunggu.';
+ }catch(e){el('topupStatus').textContent='Gagal memuat data: '+e.message;el('topupPending').textContent='Periksa koneksi dan hak akses database, lalu coba perbarui.';}
+ finally{topupLoading=false;el('topupRefresh').disabled=false;}
+}
+el('topupRefresh').addEventListener('click',loadTopupAdmin);
+\nel("refresh").addEventListener("click",loadDashboard);
 el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="admin.html";});
-loadDashboard();
+loadDashboard();\nloadTopupAdmin();
 </script>
 </body></html>
