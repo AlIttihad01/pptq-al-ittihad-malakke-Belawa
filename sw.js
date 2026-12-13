@@ -1,4 +1,4 @@
-const CACHE_NAME = "bank-mini-msa-v1";
+const CACHE_NAME = "bank-mini-msa-v2";
 const APP_SHELL = [
   "/pptq-al-ittihad-malakke-Belawa/bank-mini.html",
   "/pptq-al-ittihad-malakke-Belawa/manifest.json",
@@ -25,6 +25,6 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request).then(hit => hit || caches.match("/pptq-al-ittihad-malakke-Belawa/bank-mini.html")))
+    fetch(new Request(event.request, { cache: "no-store" })).catch(() => caches.match(event.request).then(hit => hit || caches.match("/pptq-al-ittihad-malakke-Belawa/bank-mini.html")))
   );
 });
