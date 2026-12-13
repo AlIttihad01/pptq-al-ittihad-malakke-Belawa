@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Donasi Pondok Tahfidz | Al-Ittihad Malakke</title>
+<meta name="theme-color" content="#075333">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#20352a;font:16px Arial,sans-serif;line-height:1.6}header{background:#075333;color:white;padding:24px 16px;text-align:center}main{max-width:680px;margin:22px auto;padding:0 14px}.card{background:#fff;border:1px solid #dfe9e2;border-radius:15px;padding:20px;margin:14px 0}h2,h3{color:#075333}.qr{display:flex;justify-content:center;padding:14px;background:#fff}.muted{color:#65756b;font-size:14px}.notice{background:#fff7df;padding:12px;border-radius:9px}.btn{display:inline-block;background:#08734b;color:white;text-decoration:none;border-radius:8px;padding:12px 18px;font-weight:bold}
+</style></head><body>
+<header><h1 style="margin:0;color:white">DONASI PONDOK TAHFIDZ</h1><p style="margin:6px 0 0">PPTQ Al-Ittihad Malakke Belawa</p></header>
+<main>
+<section class="card">
+<h2>Dukung Pendidikan dan Pengembangan Pondok</h2>
+<p>Salurkan donasi terbaik untuk mendukung kegiatan pendidikan, tahfizh Al-Qur'an, dan pengembangan PPTQ Al-Ittihad Malakke.</p>
+<p><strong>Nominal donasi bebas.</strong> Tidak perlu mengisi formulir atau mendaftar. Cukup pindai QRIS di bawah ini melalui aplikasi pembayaran Anda.</p>
+</section>
+<section class="card">
+<h3>Scan QRIS untuk Donasi</h3>
+<div id="qrisCode" class="qr"></div>
+<p style="text-align:center"><strong>Nama merchant: BANK MINI MSA AL-ITTIHAD</strong><br><span class="muted">NMID: ID1026527363562</span></p>
+<div class="notice"><strong>Petunjuk:</strong><ol><li>Buka aplikasi pembayaran atau mobile banking yang mendukung QRIS.</li><li>Pindai kode QRIS di atas.</li><li>Pastikan nama merchant yang muncul adalah BANK MINI MSA AL-ITTIHAD.</li><li>Masukkan nominal donasi sesuai keikhlasan Anda, jika aplikasi meminta nominal.</li><li>Periksa kembali lalu selesaikan pembayaran.</li></ol></div>
+<p class="muted">Terima kasih atas kepedulian dan dukungan Anda. Semoga menjadi amal jariyah yang membawa keberkahan.</p>
+</section>
+<p style="text-align:center"><a class="btn" href="bank-mini.html">Kembali ke BANK MINI</a></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const qrisPayload="00020101021126570011ID.DANA.WWW011893600915302785741402090278574140303UMI51440014ID.CO.QRIS.WWW0215ID10265273635620303UMI5204899953033605802ID5925BANK MINI MSA AL-ITTIHAD,6009Kab. Wajo6105909536304C9D8";
+new QRCode(document.getElementById("qrisCode"),{text:qrisPayload,width:300,height:300,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+</script></body></html>
