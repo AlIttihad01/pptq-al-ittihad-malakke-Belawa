@@ -1,37 +1,107 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verifikasi QRIS | BANK MINI MSA AL-ITTIHAD</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#20352a;font:15px Arial,sans-serif}header{background:#075333;color:white;padding:22px;text-align:center}main{max-width:1100px;margin:24px auto;padding:0 14px}.card{background:white;border:1px solid #dfe9e2;border-radius:14px;padding:18px;margin:14px 0}h2{color:#075333}button,a{background:#08734b;color:white;border:0;border-radius:7px;padding:9px 13px;text-decoration:none;font-weight:bold;cursor:pointer}.reject{background:#a33b32}.muted{color:#68786e;font-size:13px}.item{border:1px solid #e1e9e3;border-radius:10px;padding:15px;margin:12px 0}.proof{max-width:260px;max-height:260px;display:block;margin:10px 0;object-fit:contain}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#status{margin:12px 0;color:#075333}
-</style></head><body><header><h1 style="color:white;margin:0">Verifikasi Top Up QRIS</h1><p style="margin:5px 0">BANK MINI MSA AL-ITTIHAD</p></header><main>
-<div class="card"><div id="status">Memeriksa akses administrator...</div><button id="refresh">Perbarui daftar</button> <a href="dashboard-utama-msa.html">Dashboard utama</a></div>
-<section class="card"><h2>Pengajuan Menunggu Verifikasi</h2><div id="pending">Memuat...</div></section>
-<section class="card"><h2>Riwayat Pengajuan</h2><div id="history">Memuat...</div></section>
-</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+:root{--green:#075333;--green2:#08734b;--bg:#f3f7f4;--line:#dfe9e2;--muted:#68786e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#20352a;font:15px Arial,sans-serif}
+header{background:var(--green);color:#fff;padding:20px 14px;text-align:center}header h1{margin:0;font-size:23px}header p{margin:6px 0 0}
+main{max-width:1050px;margin:22px auto;padding:0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;margin:14px 0}
+h2{color:var(--green);font-size:19px;margin:0 0 12px}button,.btn{background:var(--green2);color:white;border:0;border-radius:8px;padding:11px 14px;text-decoration:none;font-weight:bold;cursor:pointer;display:inline-block}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#e8efea;color:var(--green)}.reject{background:#a33b32}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}.item{border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0}
+.amount{font-size:20px;font-weight:bold;color:var(--green);margin:0 0 8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.proof{display:inline-block;margin:7px 0}.note{background:#fff7df;border-radius:9px;padding:12px;color:#73591b;line-height:1.5;font-size:13px}
+#status{margin:0 0 12px;color:var(--green);line-height:1.5}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){header h1{font-size:20px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Verifikasi Top Up QRIS</h1><p>BANK MINI MSA AL-ITTIHAD</p></header>
+<main>
+<section class="card">
+ <div id="status">Memeriksa akses administrator...</div>
+ <div class="top-actions"><button id="refresh" type="button">Perbarui Daftar</button><a class="btn secondary" href="dashboard-utama-msa.html">Dashboard Utama</a><button id="logout" class="secondary" type="button">Keluar</button></div>
+</section>
+<div class="note">Periksa bukti pembayaran dan pastikan dana benar-benar masuk ke rekening/merchant QRIS BANK MINI sebelum menyetujui. Saldo nasabah bertambah setelah persetujuan Admin.</div>
+<section class="card"><h2>Pengajuan Menunggu Verifikasi</h2><div id="pending">Memuat pengajuan...</div></section>
+<section class="card"><h2>Riwayat Pengajuan Terbaru</h2><div id="history">Memuat riwayat...</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
-const $=id=>document.getElementById(id),rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
-async function init(){const {data:{session}}=await db.auth.getSession();if(!session){location.href='admin.html';return;}
- const {data:p,error}=await db.from('profil_pengguna').select('nama,peran').eq('id',session.user.id).single();
- if(error||p?.peran!=='admin'){await db.auth.signOut();location.href='admin.html';return;}
- $('status').textContent='Login sebagai Admin: '+p.nama;await load();}
+const $=id=>document.getElementById(id);
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+let busy=false;
+function message(container,text){container.replaceChildren();container.textContent=text;}
+async function init(){
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){location.href='admin.html';return;}
+  const {data:p,error}=await db.from('profil_pengguna').select('nama,peran').eq('id',session.user.id).single();
+  if(error||p?.peran!=='admin'){await db.auth.signOut();alert('Akun ini tidak memiliki akses Admin.');location.href='admin.html';return;}
+  $('status').textContent='Login sebagai Admin: '+(p.nama||'Administrator');
+  await load();
+ }catch(e){$('status').textContent='Gagal memeriksa akses: '+(e.message||e);}
+}
 function makeCard(x,withAction){
  const div=document.createElement('article');div.className='item';
- const h=document.createElement('h3');h.textContent=rupiah(x.jumlah)+' • '+(x.bank_rekening?.nama_pemilik||'Nasabah');div.append(h);
- const p=document.createElement('p');p.textContent='Rekening: '+(x.bank_rekening?.nomor_rekening||'-')+' | '+(x.bank_rekening?.bank_jenis_tabungan?.nama||'Tabungan')+' | '+new Date(x.dibuat_pada).toLocaleString('id-ID')+' | Status: '+x.status;div.append(p);
- const note=document.createElement('p');note.className='muted';note.textContent='Pemohon: '+x.pemohon_user_id+' • ID: '+x.id;div.append(note);
- if(x.proofUrl){const a=document.createElement('a');a.href=x.proofUrl;a.target='_blank';a.rel='noopener';a.textContent='Lihat bukti pembayaran';div.append(a);}
- if(withAction){const area=document.createElement('div');area.className='actions';const approve=document.createElement('button');approve.textContent='Setujui & Tambah Saldo';approve.onclick=async()=>{if(!confirm('Setujui pembayaran ini dan tambahkan '+rupiah(x.jumlah)+' ke saldo rekening?'))return;approve.disabled=true;const {data,error}=await db.rpc('approve_bank_qris_topup',{p_request_id:x.id,p_admin_note:null});if(error){alert('Gagal: '+error.message);approve.disabled=false;return;}alert('Disetujui. Transaksi setoran ID '+data+' telah tercatat.');load();};
- const reject=document.createElement('button');reject.className='reject';reject.textContent='Tolak';reject.onclick=async()=>{const reason=prompt('Masukkan alasan penolakan:');if(!reason)return;reject.disabled=true;const {error}=await db.rpc('reject_bank_qris_topup',{p_request_id:x.id,p_admin_note:reason});if(error){alert('Gagal: '+error.message);reject.disabled=false;return;}alert('Pengajuan ditolak.');load();};area.append(approve,reject);div.append(area);}
+ const h=document.createElement('p');h.className='amount';h.textContent=rupiah(x.jumlah);div.append(h);
+ const who=document.createElement('p');who.textContent='Nasabah: '+(x.bank_rekening?.nama_pemilik||'Nama tidak tersedia');div.append(who);
+ const details=document.createElement('p');details.className='muted';
+ details.textContent='Rekening: '+(x.bank_rekening?.nomor_rekening||'-')+' • Produk: '+(x.bank_rekening?.bank_jenis_tabungan?.nama||'Tabungan')+'\nTanggal: '+new Date(x.dibuat_pada).toLocaleString('id-ID')+' • Status: '+x.status+'\nNomor pengajuan: '+x.id;
+ details.style.whiteSpace='pre-line';div.append(details);
+ if(x.proofUrl){const a=document.createElement('a');a.className='proof';a.href=x.proofUrl;a.target='_blank';a.rel='noopener';a.textContent='Buka bukti pembayaran';div.append(a);}
+ else if(withAction){const warn=document.createElement('p');warn.className='muted';warn.textContent='Bukti pembayaran tidak dapat ditampilkan. Jangan setujui sebelum bukti diperiksa.';div.append(warn);}
+ if(x.catatan_admin){const n=document.createElement('p');n.className='muted';n.textContent='Catatan Admin: '+x.catatan_admin;div.append(n);}
+ if(withAction){
+  const area=document.createElement('div');area.className='actions';
+  const approve=document.createElement('button');approve.type='button';approve.textContent='Setujui & Tambah Saldo';approve.disabled=!x.proofUrl;
+  approve.onclick=async()=>{
+   if(!x.proofUrl){alert('Bukti pembayaran belum dapat dibuka.');return;}
+   if(!confirm('Apakah dana sudah benar-benar masuk? Setujui penambahan '+rupiah(x.jumlah)+' ke rekening '+(x.bank_rekening?.nomor_rekening||'nasabah')+'?'))return;
+   approve.disabled=true;
+   try{const {data,error}=await db.rpc('approve_bank_qris_topup',{p_request_id:x.id,p_admin_note:null});if(error)throw error;alert('Berhasil disetujui. Transaksi setoran tercatat dengan ID '+data+'.');await load();}
+   catch(e){alert('Persetujuan gagal: '+(e.message||e));approve.disabled=false;}
+  };
+  const reject=document.createElement('button');reject.type='button';reject.className='reject';reject.textContent='Tolak Pengajuan';
+  reject.onclick=async()=>{
+   const reason=prompt('Tuliskan alasan penolakan:');if(!reason||!reason.trim())return;
+   reject.disabled=true;
+   try{const {error}=await db.rpc('reject_bank_qris_topup',{p_request_id:x.id,p_admin_note:reason.trim()});if(error)throw error;alert('Pengajuan berhasil ditolak.');await load();}
+   catch(e){alert('Penolakan gagal: '+(e.message||e));reject.disabled=false;}
+  };
+  area.append(approve,reject);div.append(area);
+ }
  return div;
 }
 async function load(){
- const {data,error}=await db.from('bank_qris_topup_requests').select('id,rekening_id,pemohon_user_id,jumlah,status,bukti_path,catatan_admin,dibuat_pada,bank_rekening(nomor_rekening,nama_pemilik,bank_jenis_tabungan(nama))').order('dibuat_pada',{ascending:false}).limit(100);
- if(error){$('status').textContent='Gagal memuat pengajuan: '+error.message;return;}
- const rows=data||[],pending=rows.filter(x=>x.status==='menunggu');$('pending').replaceChildren();$('history').replaceChildren();
- if(!pending.length)$('pending').textContent='Tidak ada pengajuan yang menunggu.';
- for(const x of rows){const signed=await db.storage.from('bank-qris-bukti').createSignedUrl(x.bukti_path,300);x.proofUrl=signed.data?.signedUrl||null;if(x.status==='menunggu')$('pending').append(makeCard(x,true));$('history').append(makeCard(x,false));}
- if(!rows.length)$('history').textContent='Belum ada riwayat pengajuan.';
- $('status').textContent='Data diperbarui: '+new Date().toLocaleString('id-ID');
+ if(busy)return;busy=true;$('refresh').disabled=true;$('status').textContent='Memuat daftar pengajuan...';
+ try{
+  const {data,error}=await db.from('bank_qris_topup_requests')
+   .select('id,rekening_id,pemohon_user_id,jumlah,status,bukti_path,catatan_admin,dibuat_pada,bank_rekening(nomor_rekening,nama_pemilik,bank_jenis_tabungan(nama))')
+   .order('dibuat_pada',{ascending:false}).limit(50);
+  if(error)throw error;
+  const rows=data||[],pending=rows.filter(x=>x.status==='menunggu');
+  const signed=await Promise.all(rows.map(async x=>{
+   const {data:s,error:e}=await db.storage.from('bank-qris-bukti').createSignedUrl(x.bukti_path,600);
+   return {...x,proofUrl:e?null:s?.signedUrl||null};
+  }));
+  const byId=new Map(signed.map(x=>[x.id,x]));
+  const pbox=$('pending'),hbox=$('history');pbox.replaceChildren();hbox.replaceChildren();
+  if(!pending.length)message(pbox,'Tidak ada pengajuan yang menunggu verifikasi.');
+  else pending.forEach(x=>pbox.append(makeCard(byId.get(x.id),true)));
+  if(!signed.length)message(hbox,'Belum ada riwayat pengajuan.');
+  else signed.forEach(x=>hbox.append(makeCard(x,false)));
+  $('status').textContent='Data berhasil diperbarui: '+new Date().toLocaleString('id-ID')+' • '+pending.length+' pengajuan menunggu.';
+ }catch(e){$('status').textContent='Gagal memuat pengajuan: '+(e.message||e);message($('pending'),'Daftar belum dapat dimuat. Tekan Perbarui Daftar untuk mencoba lagi.');}
+ finally{busy=false;$('refresh').disabled=false;}
 }
-$('refresh').onclick=load;init();
-</script></body></html>
+$('refresh').addEventListener('click',load);
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();location.href='admin.html';});
+init();
+</script>
+</body>
+</html>
