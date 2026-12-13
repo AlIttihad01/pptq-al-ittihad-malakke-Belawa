@@ -127,30 +127,16 @@ async function withTimeout(promise,label,ms=12000){
  }finally{clearTimeout(timer);}
 }
 async function checkAdmin(){
- el("status").textContent="Memeriksa sesi administrator…";
- let sessionResult;
- try{sessionResult=await withTimeout(db.auth.getSession(),"Pemeriksaan sesi");}
- catch(e){el("status").textContent=e.message;return false;}
- const {data,error}=sessionResult;
- if(error){el("status").textContent="Gagal membaca sesi: "+error.message;return false;}
- if(!data?.session){el("status").textContent="Sesi login berakhir. Silakan login kembali.";location.replace("admin.html");return false;}
- el("status").textContent="Memeriksa hak akses…";
- let profileResult;
- try{
-  profileResult=await withTimeout(
-   db.from("profil_pengguna").select("nama,peran").eq("id",data.session.user.id).maybeSingle(),
-   "Pemeriksaan profil administrator"
-  );
- }catch(e){el("status").textContent=e.message;return false;}
- const {data:p,error:pe}=profileResult;
- if(pe){el("status").textContent="Gagal membaca profil: "+pe.message;return false;}
- if(!p||!["admin","owner"].includes(String(p.peran||"").toLowerCase())){
-  el("status").textContent="Akun ini tidak memiliki hak akses Admin/Owner.";
-  return false;
- }
- const nama=p.nama||data.session.user.email||"Pengelola";
- el("status").textContent="Masuk sebagai "+p.peran+": "+nama;
- el("sideUser").textContent="Login: "+nama+" ("+p.peran+")";
+ el("status").textContent="Memeriksa sesi login…";
+ let result;
+ try{result=await withTimeout(db.auth.getSession(),"Pemeriksaan sesi login",15000);}
+ catch(e){el("status").textContent="Sesi login tidak terbaca: "+e.message;return false;}
+ const {data,error}=result;
+ if(error){el("status").textContent="Kesalahan sesi: "+error.message;return false;}
+ if(!data?.session){el("status").textContent="Belum login atau sesi berakhir. Silakan login kembali.";location.replace("admin.html");return false;}
+ const nama=data.session.user?.email||"Pengelola";
+ el("status").textContent="Sesi ditemukan. Menguji izin Admin/Owner melalui database…";
+ el("sideUser").textContent="Login: "+nama;
  return true;
 }
 function rowsMessage(id,msg,span){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=span;td.textContent=msg;el(id).replaceChildren(tr);tr.append(td);}
