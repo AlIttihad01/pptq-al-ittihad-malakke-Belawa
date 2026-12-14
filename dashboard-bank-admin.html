@@ -58,7 +58,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <div><label>Kelompok Nasabah</label><select id="kelompok" required><option value="orang_tua">Orang Tua Santri</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option><option value="lembaga">Lembaga</option><option value="lainnya">Lainnya (DLL)</option></select></div>
   </div>
   <label>Nama Pemilik Rekening</label><input id="nama" required maxlength="150" placeholder="Nama lengkap nasabah">
-  <div id="santriWrap" hidden><label>Pilih Data Santri</label><select id="santri"><option value="">Pilih santri</option></select></div>
+  <div id="santriWrap" hidden><div class="grid"><div><label>NIS Santri Baru</label><input id="nisSantriBaru" maxlength="50" placeholder="Masukkan NIS baru"></div><div><label>Kelas</label><input id="kelasSantriBaru" maxlength="50" placeholder="Contoh: VII A"></div></div><label>Status Santri</label><select id="statusSantriBaru"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select><p class="muted">Khusus santri baru yang belum terdaftar di database. Santri lama tidak perlu dibuatkan rekening lagi.</p></div>
   <label>User ID Supabase Pemilik (opsional)</label><input id="ownerUid" placeholder="UUID akun pemilik jika sudah terdaftar">
   <p class="muted">Untuk rekening santri, pilih data santri. Untuk orang tua, guru, pengurus, lembaga, dan nasabah lainnya, isi User ID bila rekening ingin dihubungkan ke akun login.</p>
   <button type="submit" id="btnBuatRekening">BUKA REKENING</button>
@@ -122,7 +122,7 @@ async function init(){
  if(error||p?.peran!=="admin"){await db.auth.signOut();location.href="admin.html";return;}
  el("status").textContent="Login sebagai Administrator: "+p.nama;
  const today=new Date().toISOString().slice(0,10);el("laporanDari").value=today.slice(0,8)+"01";el("laporanSampai").value=today;
- await Promise.all([muatProduk(),muatSantri()]);
+ await muatProduk();
  await muatSemua();
  await muatStatusPinAdmin();
  await muatRiwayatTransferAdmin();
@@ -146,21 +146,11 @@ function renderProductCards(){
   return '<div class="product"><strong>'+esc(p.kode)+' • '+esc(p.nama)+'</strong><small>'+esc(p.tujuan)+'</small><b>'+fmt(sum)+'</b><small>'+own.length+' rekening • '+(p.aktif?'Produk aktif':'Produk nonaktif')+'</small></div>';
  }).join("")||'<p class="muted">Belum ada produk tabungan.</p>';
 }
-async function muatSantri(){
- const {data,error}=await db.from("santri").select("id,nis,nama_lengkap").order("nama_lengkap");
- if(error){el("rekeningMsg").textContent="Data santri gagal dimuat: "+error.message;return;}
- students=data||[];
- el("santri").innerHTML='<option value="">Pilih santri</option>'+students.map(s=>'<option value="'+s.id+'">'+esc(s.nis+' - '+s.nama_lengkap)+'</option>').join("");
-}
-el("kelompok").addEventListener("change",()=>{
+ el("kelompok").addEventListener("change",()=>{
  const isStudent=el("kelompok").value==="santri";
  el("santriWrap").hidden=!isStudent;
- el("nama").readOnly=isStudent;
- if(!isStudent){el("santri").value="";el("nama").value="";}
-});
-el("santri").addEventListener("change",()=>{
- const s=students.find(x=>String(x.id)===el("santri").value);
- if(s)el("nama").value=s.nama_lengkap;
+ el("nama").readOnly=false;
+ if(!isStudent){el("nisSantriBaru").value="";el("kelasSantriBaru").value="";el("statusSantriBaru").value="aktif";}
 });
 async function muatSemua(){
  el("rekeningRows").innerHTML='<tr><td colspan="6">Memuat rekening...</td></tr>';
@@ -237,12 +227,23 @@ el("formRekening").addEventListener("submit",async e=>{
  btn.disabled=true;msg.className="msg";msg.textContent="Memeriksa data rekening...";
  try{
   const group=el("kelompok").value,product=products.find(p=>String(p.id)===el("produk").value);
-  const nama=el("nama").value.trim(),sid=group==="santri"?(el("santri").value||null):null;
+  const nama=el("nama").value.trim();
   const kelompokValid=["orang_tua","pembina","pengurus","santri","lembaga","lainnya"];
   if(!kelompokValid.includes(group)){msg.textContent="Pilih kelompok nasabah yang benar.";return;}
   if(!nama){msg.textContent="Nama pemilik rekening wajib diisi.";return;}
   if(!product||!product.aktif){msg.textContent="Pilih produk tabungan yang aktif.";return;}
-  if(group==="santri"&&!sid){msg.textContent="Pilih data santri terlebih dahulu.";return;}
+  let sid=null;
+  if(group==="santri"){
+   const nis=el("nisSantriBaru").value.trim(),kelas=el("kelasSantriBaru").value.trim(),status=el("statusSantriBaru").value;
+   if(!nis||!nama){msg.textContent="NIS dan nama santri baru wajib diisi.";return;}
+   const {data:cek,error:cekError}=await db.from("santri").select("id").eq("nis",nis).maybeSingle();
+   if(cekError){msg.textContent="Gagal memeriksa NIS: "+cekError.message;return;}
+   if(cek){msg.textContent="NIS tersebut sudah terdaftar. Santri lama tidak dibuatkan rekening melalui fitur ini.";return;}
+   msg.textContent="Mendaftarkan data santri baru...";
+   const {data:sBaru,error:sError}=await db.from("santri").insert({nis,nama_lengkap:nama,kelas:kelas||null,status}).select("id").single();
+   if(sError){msg.textContent="Data santri gagal disimpan: "+sError.message;return;}
+   sid=sBaru.id;
+  }
   const payload={kelompok:group,nama_pemilik:nama,owner_user_id:el("ownerUid").value.trim()||null,santri_id:sid,jenis_tabungan_id:product.id};
   msg.textContent="Menyimpan data rekening ke database...";
   const {data,error}=await db.from("bank_rekening").insert(payload).select("id,kelompok,nama_pemilik").single();
