@@ -51,6 +51,41 @@ td small{color:var(--muted)}.contact{color:var(--purple);font-weight:700;text-de
 <p class="muted">Data permintaan dari formulir online. Perubahan status dan catatan admin disimpan ke database.</p>
 <div class="tablewrap"><table><thead><tr><th>Masuk</th><th>Nama pemohon & kontak</th><th>Jenis kegiatan</th><th>Jadwal acara</th><th>Lokasi</th><th>Tema / catatan pemohon</th><th>Status & catatan admin</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Memuat data...</td></tr></tbody></table></div>
 </section>
+
+<section class="card" id="ramadanScheduleSection">
+ <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+  <div><h2 style="color:#5b21b6;margin:0">🌙 Jadwal Ceramah Ramadhan 2027</h2><p class="muted" style="margin:5px 0 0">Kelola jadwal ceramah Tarawih, Subuh, siang, sore, dan menjelang berbuka.</p></div>
+  <button type="button" class="gold" id="ramadanNewBtn">+ Tambah Jadwal</button>
+ </div>
+ <div class="stats" style="margin-top:15px">
+  <div class="stat"><strong id="ramadanTotal">0</strong><span>Total jadwal</span></div>
+  <div class="stat"><strong id="ramadanTarawih">0</strong><span>Tarawih</span></div>
+  <div class="stat"><strong id="ramadanSubuh">0</strong><span>Subuh</span></div>
+  <div class="stat"><strong id="ramadanSiang">0</strong><span>Ba'da Zuhur</span></div>
+  <div class="stat"><strong id="ramadanSore">0</strong><span>Ba'da Ashar</span></div>
+ </div>
+ <div id="ramadanFormWrap" class="card" style="display:none;background:#fbfaff;margin-top:16px">
+  <h3 id="ramadanFormTitle" style="color:#5b21b6">Tambah Jadwal Ceramah</h3>
+  <form id="ramadanForm">
+   <input type="hidden" id="ramadanId">
+   <div class="grid">
+    <div class="field"><label for="ramadanKategori">Waktu / Kategori Ceramah *</label><select id="ramadanKategori" required><option value="">Pilih kategori</option><option>Tarawih</option><option>Subuh</option><option>Ba'da Zuhur</option><option>Ba'da Ashar</option><option>Menjelang Buka Puasa</option></select></div>
+    <div class="field"><label for="ramadanTanggal">Tanggal *</label><input id="ramadanTanggal" type="date" required></div>
+    <div class="field"><label for="ramadanWaktu">Jam Ceramah *</label><input id="ramadanWaktu" type="time" required></div>
+    <div class="field"><label for="ramadanPenceramah">Nama Penceramah *</label><input id="ramadanPenceramah" required maxlength="180" value="Gurutta Muhammad Sabir Alimuddin, S.HI., SE., M.Pd."></div>
+    <div class="field"><label for="ramadanLokasi">Masjid / Tempat *</label><input id="ramadanLokasi" required maxlength="250" placeholder="Nama masjid dan desa"></div>
+    <div class="field"><label for="ramadanTema">Tema Ceramah</label><input id="ramadanTema" maxlength="250" placeholder="Tema atau judul materi"></div>
+   </div>
+   <div class="field"><label for="ramadanCatatan">Catatan</label><textarea id="ramadanCatatan" maxlength="1000" placeholder="Keterangan tambahan (opsional)"></textarea></div>
+   <div class="actions"><button type="submit" id="ramadanSaveBtn">Simpan Jadwal</button><button type="button" class="light" id="ramadanCancelBtn">Batal</button></div>
+   <p id="ramadanFormMessage" aria-live="polite"></p>
+  </form>
+ </div>
+ <div class="toolbar no-print" style="margin:14px 0"><select id="ramadanFilter"><option value="">Semua kategori</option><option>Tarawih</option><option>Subuh</option><option>Ba'da Zuhur</option><option>Ba'da Ashar</option><option>Menjelang Buka Puasa</option></select><button type="button" class="light" id="ramadanReloadBtn">↻ Muat Ulang Jadwal</button></div>
+ <div class="tablewrap"><table style="min-width:900px"><thead><tr><th>Tanggal</th><th>Waktu</th><th>Kategori</th><th>Penceramah</th><th>Tempat</th><th>Tema / Catatan</th><th>Status</th><th class="no-print">Aksi</th></tr></thead><tbody id="ramadanRows"><tr><td colspan="8" class="empty">Memuat jadwal...</td></tr></tbody></table></div>
+ <p class="muted" style="margin-bottom:0">Jadwal tersimpan di database dan hanya dapat dikelola oleh administrator.</p>
+</section>
+
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -113,4 +148,82 @@ $("print").addEventListener("click",()=>window.print());
 $("logout").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error){say("Tidak berhasil keluar: "+error.message,"err");return;}location.replace("admin.html");});
 (async()=>{try{const ok=await verifyAdmin();if(ok)await loadData();}catch(e){console.error(e);say("Gagal memeriksa akses administrator. Silakan login ulang.","err");}})();
 </script>
+
+<script>
+(function(){
+ const q=id=>document.getElementById(id);
+ const cats=["Tarawih","Subuh","Ba'da Zuhur","Ba'da Ashar","Menjelang Buka Puasa"];
+ let ramadanRows=[];
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const dateFmt=v=>{if(!v)return "—";const d=new Date(v+"T00:00:00");return d.toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});};
+ function msg(t,kind=""){q("ramadanFormMessage").className=kind;q("ramadanFormMessage").textContent=t;}
+ function showForm(row){
+  q("ramadanForm").reset();q("ramadanId").value=row?.id||"";
+  q("ramadanKategori").value=row?.kategori||"";
+  q("ramadanTanggal").value=row?.tanggal||"";
+  q("ramadanWaktu").value=row?.waktu||"";
+  q("ramadanPenceramah").value=row?.nama_penceramah||"Gurutta Muhammad Sabir Alimuddin, S.HI., SE., M.Pd.";
+  q("ramadanLokasi").value=row?.lokasi||"";
+  q("ramadanTema").value=row?.tema||"";
+  q("ramadanCatatan").value=row?.catatan||"";
+  q("ramadanFormTitle").textContent=row?"Ubah Jadwal Ceramah":"Tambah Jadwal Ceramah";
+  q("ramadanSaveBtn").textContent=row?"Simpan Perubahan":"Simpan Jadwal";
+  q("ramadanFormWrap").style.display="block";
+  q("ramadanFormWrap").scrollIntoView({behavior:"smooth",block:"start"});
+  msg("");
+ }
+ function render(){
+  const filter=q("ramadanFilter").value;
+  const rows=ramadanRows.filter(r=>!filter||r.kategori===filter);
+  q("ramadanRows").innerHTML=rows.map(r=>'<tr><td>'+esc(dateFmt(r.tanggal))+'</td><td>'+esc(r.waktu)+'</td><td><b>'+esc(r.kategori)+'</b></td><td>'+esc(r.nama_penceramah)+'</td><td>'+esc(r.lokasi)+'</td><td>'+esc([r.tema,r.catatan].filter(Boolean).join(" · ")||"—")+'</td><td><span class="status '+(r.status==="selesai"?"selesai":r.status==="dibatalkan"?"ditolak":"dikonfirmasi")+'">'+esc(r.status)+'</span></td><td class="no-print"><div class="actions"><button type="button" class="light ramadanEdit" data-id="'+esc(r.id)+'">Ubah</button><button type="button" class="ramadanDelete" data-id="'+esc(r.id)+'" style="background:#b42318">Hapus</button></div></td></tr>').join("")||'<tr><td colspan="8" class="empty">Belum ada jadwal pada kategori ini.</td></tr>';
+  q("ramadanTotal").textContent=ramadanRows.length;
+  q("ramadanTarawih").textContent=ramadanRows.filter(r=>r.kategori==="Tarawih").length;
+  q("ramadanSubuh").textContent=ramadanRows.filter(r=>r.kategori==="Subuh").length;
+  q("ramadanSiang").textContent=ramadanRows.filter(r=>r.kategori==="Ba'da Zuhur").length;
+  q("ramadanSore").textContent=ramadanRows.filter(r=>r.kategori==="Ba'da Ashar").length;
+ }
+ async function load(){
+  q("ramadanReloadBtn").disabled=true;
+  try{
+   const {data,error}=await db.from("jadwal_ceramah_ramadhan").select("*").order("tanggal",{ascending:true}).order("waktu",{ascending:true});
+   if(error)throw error;
+   ramadanRows=data||[];render();
+  }catch(e){console.error(e);q("ramadanRows").innerHTML='<tr><td colspan="8" class="empty">Jadwal belum dapat dimuat: '+esc(e.message||"Periksa koneksi dan akses admin.")+'</td></tr>';}
+  finally{q("ramadanReloadBtn").disabled=false;}
+ }
+ q("ramadanNewBtn").addEventListener("click",()=>showForm(null));
+ q("ramadanCancelBtn").addEventListener("click",()=>{q("ramadanFormWrap").style.display="none";});
+ q("ramadanReloadBtn").addEventListener("click",load);
+ q("ramadanFilter").addEventListener("change",render);
+ q("ramadanRows").addEventListener("click",async e=>{
+  const edit=e.target.closest(".ramadanEdit"),del=e.target.closest(".ramadanDelete");
+  if(edit){const row=ramadanRows.find(r=>r.id===edit.dataset.id);if(row)showForm(row);}
+  if(del){
+   const row=ramadanRows.find(r=>r.id===del.dataset.id);
+   if(!row||!confirm("Hapus jadwal "+row.kategori+" tanggal "+dateFmt(row.tanggal)+"?"))return;
+   del.disabled=true;
+   try{const {error}=await db.from("jadwal_ceramah_ramadhan").delete().eq("id",row.id);if(error)throw error;await load();}
+   catch(err){alert("Jadwal belum berhasil dihapus: "+(err.message||"Periksa akses admin."));del.disabled=false;}
+  }
+ });
+ q("ramadanForm").addEventListener("submit",async e=>{
+  e.preventDefault();const btn=q("ramadanSaveBtn");btn.disabled=true;msg("Menyimpan jadwal...");
+  try{
+   const {data:{session},error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;if(!session)throw new Error("Sesi login tidak aktif. Silakan login kembali.");
+   const payload={tanggal:q("ramadanTanggal").value,waktu:q("ramadanWaktu").value,kategori:q("ramadanKategori").value,nama_penceramah:q("ramadanPenceramah").value.trim(),lokasi:q("ramadanLokasi").value.trim(),tema:q("ramadanTema").value.trim()||null,catatan:q("ramadanCatatan").value.trim()||null,updated_at:new Date().toISOString()};
+   if(!cats.includes(payload.kategori))throw new Error("Pilih kategori ceramah yang tersedia.");
+   if(q("ramadanId").value){
+    const {error}=await db.from("jadwal_ceramah_ramadhan").update(payload).eq("id",q("ramadanId").value);if(error)throw error;
+   }else{
+    payload.created_by=session.user.id;
+    const {error}=await db.from("jadwal_ceramah_ramadhan").insert(payload);if(error)throw error;
+   }
+   q("ramadanFormWrap").style.display="none";await load();say("Jadwal Ceramah Ramadhan berhasil disimpan.","ok");
+  }catch(err){console.error(err);msg("Belum berhasil menyimpan: "+(err.message||"Periksa koneksi dan akses admin."),"err");}
+  finally{btn.disabled=false;}
+ });
+ load();
+})();
+</script>
+
 </body></html>
