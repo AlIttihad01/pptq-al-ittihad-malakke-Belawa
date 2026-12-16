@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6d28d9">
+<title>Undangan Ceramah Ramadhan 1448 H</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5fc;color:#29243a;font:15px Arial,sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#4c1d95,#7e22ce);color:#fff;text-align:center;padding:30px 16px}
+header h1{margin:8px 0;font-size:clamp(23px,4vw,32px)}header p{margin:5px 0;color:#ede9fe}
+main{max-width:760px;margin:24px auto;padding:0 15px}.card{background:#fff;border:1px solid #e9ddfb;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #3b07640c}
+h2{color:#5b21b6;margin-top:0}.muted{color:#6b6478;font-size:14px}.note{background:#f3e8ff;color:#4c1d95;padding:13px;border-radius:10px;font-size:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{margin-bottom:13px}label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8cce9;border-radius:9px;font:inherit;background:#fff;color:#29243a}
+textarea{min-height:90px;resize:vertical}button{width:100%;border:0;border-radius:9px;padding:14px;background:#6d28d9;color:white;font-weight:700;font-size:16px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+#message{white-space:pre-line;margin-top:13px;font-size:14px}.success{color:#15803d}.error{color:#b42318}
+footer{text-align:center;color:#71677f;font-size:13px;padding:20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+ <div style="font-size:36px">🌙🎙️</div>
+ <h1>FORMULIR UNDANGAN CERAMAH RAMADHAN</h1>
+ <p>1448 H / 2027 M</p>
+ <p>Gurutta Muhammad Sabir Alimuddin, S.HI., SE., M.Pd.</p>
+</header>
+<main>
+<section class="card">
+ <h2>Permohonan Jadwal Ceramah</h2>
+ <p class="muted">Kepada pengurus masjid/panitia, silakan isi formulir ini untuk mengajukan undangan ceramah selama bulan Ramadhan.</p>
+ <div class="note"><b>Perhatian:</b> Pengiriman formulir belum berarti jadwal telah disetujui. Pengelola akan memeriksa ketersediaan waktu dan menghubungi pengurus melalui WhatsApp.</div>
+ <form id="ramadanForm">
+  <div class="grid">
+   <div class="field"><label for="nama">Nama pengurus / pemohon *</label><input id="nama" required maxlength="150" autocomplete="name" placeholder="Nama lengkap"></div>
+   <div class="field"><label for="hp">Nomor WhatsApp *</label><input id="hp" required maxlength="25" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+   <div class="field"><label for="masjid">Nama masjid *</label><input id="masjid" required maxlength="180" placeholder="Nama masjid"></div>
+   <div class="field"><label for="desa">Desa / kelurahan dan kecamatan *</label><input id="desa" required maxlength="200" placeholder="Desa, kecamatan, kabupaten"></div>
+   <div class="field"><label for="tanggal">Tanggal Hijriah *</label><select id="tanggal" required><option value="">Pilih tanggal Ramadhan</option></select></div>
+   <div class="field"><label for="kategori">Waktu / kategori ceramah *</label><select id="kategori" required><option value="">Pilih waktu ceramah</option><option>Tarawih</option><option>Subuh</option><option>Ba'da Duhur</option><option>Ba'da Ashar</option><option>Menjelang Buka Puasa</option></select></div>
+   <div class="field"><label for="jam">Jam kegiatan (opsional)</label><input id="jam" type="time"></div>
+   <div class="field"><label for="tema">Tema / materi yang diharapkan</label><input id="tema" maxlength="250" placeholder="Tema ceramah (jika ada)"></div>
+  </div>
+  <div class="field"><label for="catatan">Catatan tambahan</label><textarea id="catatan" maxlength="1200" placeholder="Petunjuk lokasi atau informasi lainnya"></textarea></div>
+  <button id="submitBtn" type="submit">Kirim Permohonan Undangan</button>
+  <p id="message" aria-live="polite"></p>
+ </form>
+</section>
+<section class="card">
+ <h2>Konfirmasi dan Informasi</h2>
+ <p class="muted">Jika ada pertanyaan, silakan hubungi pengelola melalui WhatsApp <b>0811 4610 910</b>.</p>
+</section>
+</main>
+<footer>Layanan Undangan Ceramah Ramadhan · BANK MSA AL-ITTIHAD</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://cpdkqqxvjfbcoucelhmr.supabase.co","sb_publishable_xWB1iEsnGAZH7RB6yXIWsQ_lr4D0qx2");
+const $=id=>document.getElementById(id);
+const ramadanStart=new Date("2027-02-08T00:00:00Z");
+function isoForDay(day){const d=new Date(ramadanStart);d.setUTCDate(d.getUTCDate()+Number(day)-1);return d.toISOString().slice(0,10);}
+for(let day=1;day<=30;day++){const opt=document.createElement("option");opt.value=String(day);opt.textContent=day+" Ramadhan 1448 H";$("tanggal").appendChild(opt);}
+$("ramadanForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("submitBtn"),msg=$("message");btn.disabled=true;msg.className="";msg.textContent="Mengirim permohonan...";
+ const day=Number($("tanggal").value),category=$("kategori").value;
+ const extra=["Tanggal Hijriah: "+day+" Ramadhan 1448 H","Kategori: "+category,"Desa/kecamatan: "+$("desa").value.trim(),$("catatan").value.trim()].filter(Boolean).join("\n");
+ const payload={
+  nama_pemohon:$("nama").value.trim(),no_hp:$("hp").value.trim(),email:null,
+  nama_instansi:$("masjid").value.trim(),jenis_acara:"Ceramah Ramadhan - "+category,
+  tanggal_acara:isoForDay(day),waktu_acara:$("jam").value||null,
+  lokasi_acara:$("masjid").value.trim()+", "+$("desa").value.trim(),
+  tema_ceramah:$("tema").value.trim()||null,catatan:extra,status:"menunggu"
+ };
+ try{
+  if(!day||day<1||day>30)throw new Error("Pilih tanggal 1 sampai 30 Ramadhan 1448 H.");
+  const {error}=await db.from("permintaan_ceramah").insert(payload);
+  if(error)throw error;
+  msg.className="success";msg.textContent="Alhamdulillah, permohonan undangan berhasil dikirim. Pengelola akan menghubungi Bapak/Ibu melalui WhatsApp setelah memeriksa jadwal.";
+  $("ramadanForm").reset();
+ }catch(err){
+  console.error("Gagal mengirim permohonan Ramadhan:",err);
+  msg.className="error";msg.textContent="Permohonan belum berhasil dikirim. Silakan coba kembali atau hubungi WhatsApp 0811 4610 910.";
+ }finally{btn.disabled=false;}
+});
+</script>
+</body>
+</html>
