@@ -72,7 +72,7 @@ td small{color:var(--muted)}.contact{color:var(--purple);font-weight:700;text-de
    <input type="hidden" id="ramadanId">
    <div class="grid">
     <div class="field"><label for="ramadanKategori">Waktu / Kategori Ceramah *</label><select id="ramadanKategori" required><option value="">Pilih kategori</option><option>Tarawih</option><option>Subuh</option><option>Ba'da Duhur</option><option>Ba'da Ashar</option><option>Menjelang Buka Puasa</option></select></div>
-    <div class="field"><label for="ramadanTanggal">Tanggal *</label><input id="ramadanTanggal" type="date" required></div>
+    <div class="field"><label for="ramadanTanggal">Tanggal Hijriah *</label><select id="ramadanTanggal" required><option value="">Pilih tanggal Ramadhan</option></select><small class="muted">1–30 Ramadhan 1448 H</small></div>
     <div class="field"><label for="ramadanWaktu">Jam Ceramah *</label><input id="ramadanWaktu" type="time" required></div>
     <div class="field"><label for="ramadanPenceramah">Nama Penceramah *</label><input id="ramadanPenceramah" required maxlength="180" value="Gurutta Muhammad Sabir Alimuddin, S.HI., SE., M.Pd."></div>
     <div class="field"><label for="ramadanLokasi">Masjid / Tempat *</label><input id="ramadanLokasi" required maxlength="250" placeholder="Nama masjid dan desa"></div>
@@ -155,14 +155,19 @@ $("logout").addEventListener("click",async()=>{const {error}=await db.auth.signO
 (function(){
  const q=id=>document.getElementById(id);
  const cats=["Tarawih","Subuh","Ba'da Duhur","Ba'da Ashar","Menjelang Buka Puasa"];
+ const ramadanStart=new Date("2027-02-08T00:00:00Z");
+ function isoForDay(day){const d=new Date(ramadanStart);d.setUTCDate(d.getUTCDate()+Number(day)-1);return d.toISOString().slice(0,10);}
+ function dayForIso(iso){const d=new Date(iso+"T00:00:00Z");return Math.round((d-ramadanStart)/86400000)+1;}
+ function hijriLabel(iso){const day=dayForIso(iso);return day>=1&&day<=30?day+" Ramadhan 1448 H":"Tanggal di luar Ramadhan 1448 H";}
+ for(let day=1;day<=30;day++){const opt=document.createElement("option");opt.value=String(day);opt.textContent=day+" Ramadhan 1448 H";q("ramadanTanggal").appendChild(opt);}
  let ramadanRows=[];
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const dateFmt=v=>{if(!v)return "—";const d=new Date(v+"T00:00:00");return d.toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});};
+ const dateFmt=v=>{if(!v)return "—";return hijriLabel(v);};
  function msg(t,kind=""){q("ramadanFormMessage").className=kind;q("ramadanFormMessage").textContent=t;}
  function showForm(row){
   q("ramadanForm").reset();q("ramadanId").value=row?.id||"";
   q("ramadanKategori").value=row?.kategori||"";
-  q("ramadanTanggal").value=row?.tanggal||"";
+  q("ramadanTanggal").value=row?.tanggal?String(dayForIso(row.tanggal)):"";
   q("ramadanWaktu").value=row?.waktu||"";
   q("ramadanPenceramah").value=row?.nama_penceramah||"Gurutta Muhammad Sabir Alimuddin, S.HI., SE., M.Pd.";
   q("ramadanLokasi").value=row?.lokasi||"";
@@ -213,8 +218,9 @@ $("logout").addEventListener("click",async()=>{const {error}=await db.auth.signO
   e.preventDefault();const btn=q("ramadanSaveBtn");btn.disabled=true;msg("Menyimpan jadwal...");
   try{
    const {data:{session},error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;if(!session)throw new Error("Sesi login tidak aktif. Silakan login kembali.");
-   const payload={tanggal:q("ramadanTanggal").value,waktu:q("ramadanWaktu").value,kategori:q("ramadanKategori").value,nama_penceramah:q("ramadanPenceramah").value.trim(),lokasi:q("ramadanLokasi").value.trim(),tema:q("ramadanTema").value.trim()||null,catatan:q("ramadanCatatan").value.trim()||null,updated_at:new Date().toISOString()};
+   const payload={tanggal:isoForDay(q("ramadanTanggal").value),waktu:q("ramadanWaktu").value,kategori:q("ramadanKategori").value,nama_penceramah:q("ramadanPenceramah").value.trim(),lokasi:q("ramadanLokasi").value.trim(),tema:q("ramadanTema").value.trim()||null,catatan:q("ramadanCatatan").value.trim()||null,updated_at:new Date().toISOString()};
    if(!cats.includes(payload.kategori))throw new Error("Pilih kategori ceramah yang tersedia.");
+   if(!q("ramadanTanggal").value||Number(q("ramadanTanggal").value)<1||Number(q("ramadanTanggal").value)>30)throw new Error("Pilih tanggal 1 sampai 30 Ramadhan 1448 H.");
    if(q("ramadanId").value){
     const {error}=await db.from("jadwal_ceramah_ramadhan").update(payload).eq("id",q("ramadanId").value);if(error)throw error;
    }else{
