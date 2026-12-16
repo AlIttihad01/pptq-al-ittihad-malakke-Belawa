@@ -58,6 +58,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <div><label>Kelompok Nasabah</label><select id="kelompok" required><option value="orang_tua">Orang Tua Santri</option><option value="pembina">Guru / Pembina</option><option value="pengurus">Pengurus</option><option value="santri">Santri</option><option value="lembaga">Lembaga</option><option value="lainnya">Lainnya (DLL)</option></select></div>
   </div>
   <label>Nama Pemilik Rekening</label><input id="nama" required maxlength="150" placeholder="Nama lengkap nasabah">
+  <label>Nama Ayah</label><input id="namaAyah" maxlength="150" placeholder="Nama lengkap ayah (opsional)">
   <div id="santriWrap" hidden><div class="grid"><div><label>NIS Santri Baru</label><input id="nisSantriBaru" maxlength="50" placeholder="Masukkan NIS baru"></div><div><label>Kelas</label><input id="kelasSantriBaru" maxlength="50" placeholder="Contoh: VII A"></div></div><label>Status Santri</label><select id="statusSantriBaru"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select><p class="muted">Khusus santri baru yang belum terdaftar di database. Santri lama tidak perlu dibuatkan rekening lagi.</p></div>
   <label>User ID Supabase Pemilik (opsional)</label><input id="ownerUid" placeholder="UUID akun pemilik jika sudah terdaftar">
   <p class="muted">Untuk rekening santri, pilih data santri. Untuk orang tua, guru, pengurus, lembaga, dan nasabah lainnya, isi User ID bila rekening ingin dihubungkan ke akun login.</p>
@@ -244,7 +245,7 @@ el("formRekening").addEventListener("submit",async e=>{
    if(sError){msg.textContent="Data santri gagal disimpan: "+sError.message;return;}
    sid=sBaru.id;
   }
-  const payload={kelompok:group,nama_pemilik:nama,owner_user_id:el("ownerUid").value.trim()||null,santri_id:sid,jenis_tabungan_id:product.id};
+  const payload={kelompok:group,nama_pemilik:nama,nama_ayah:el("namaAyah").value.trim()||null,owner_user_id:el("ownerUid").value.trim()||null,santri_id:sid,jenis_tabungan_id:product.id};
   msg.textContent="Menyimpan data rekening ke database...";
   const {data,error}=await db.from("bank_rekening").insert(payload).select("id,kelompok,nama_pemilik").single();
   if(error){msg.textContent="Gagal menyimpan rekening: "+error.message;return;}
